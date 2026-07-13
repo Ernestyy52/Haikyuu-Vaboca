@@ -1,0 +1,254 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  chooseAiAction, createMatch, playCard, type MatchState,
+} from "@/lib/game-engine";
+import {
+  AI_PRESETS, CARDS_BY_ID, DECK_SIZE, DECK_STORAGE, PROFILE_STORAGE,
+  buildPresetDeck, createDefaultDeck,
+  type AiStyle, type Difficulty, type Screen,
+} from "./game-data";
+import { BottomNav, TopBar } from "./components/Shell";
+import { HomeScreen, type InstallPromptEvent } from "./components/HomeScreen";
+import { DeckBuilder } from "./components/DeckBuilder";
+import { PlayScreen } from "./components/PlayScreen";
+import { LobbyScreen, type OnlineRoom } from "./components/LobbyScreen";
+import { MatchScreen } from "./components/MatchScreen";
+
+export default function Home() {
+  const [screen, setScreen] = useState<Screen>("home");
+  const [deck, setDeck] = useState<string[]>(createDefaultDeck);
+  const [deckName, setDeckName] = useState("All Court 24");
+  const [playerName, setPlayerName] = useState("ผู้เล่น 1");
+  const [difficulty, setDifficulty] = useState<Difficulty>("pro");
+  const [match, setMatch] = useState<MatchState | null>(null);
+  const [onlineRoom, setOnlineRoom] = useState<OnlineRoom | null>(null);
+  const [onlineBusy, setOnlineBusy] = useState(false);
+  const [onlineError, setOnlineError] = useState("");
+  const [installPrompt, setInstallPrompt] =
+    useState<InstallPromptEvent | null>(null);
+  const [toast, setToast] = useState("");
+
+  useEffect(() => {
+    try {
+      const savedDeck = JSON.parse(localStorage.getItem(DECK_STORAGE) || "null");
+      const savedProfile = JSON.parse(localStorage.getItem(PROFILE_STORAGE) || "null");
+      if (Array.isArray(savedDeck?.cardIds)) {
+        const validIds = savedDeck.cardIds
+          .filter((id: string) => CARDS_BY_ID.has(id))
+          .slice(0, DECK_SIZE);
+        setDeck(validIds);
+        if (savedDeck.name) setDeckName(savedDeck.name);
+      }
+      if (savedProfile?.name) setPlayerName(savedProfile.name);
+      const requested = new URLSearchParams(window.location.search).get("screen");
+      if (requested === "play" || requested === "decks") setScreen(requested);
+    } catch {
+      setDeck(createDefaultDeck());
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
+    const captureInstall = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as InstallPromptEvent);
+    };
+    window.addEventListener("beforeinstallprompt", captureInstall);
+    return () =>
+      window.removeEventListener("beforeinstallprompt", captureInstall);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(
+      DECK_STORAGE,
+      JSON.stringify({ name: deckName, cardIds: deck })
+    );
+  }, [deck, deckName]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(""), 2200);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  useEffect(() => {
+    if (!match || onlineRoom || match.status === "finished" ||
+      match.activePlayer !== "p2") return;
+    const timer = window.setTimeout(() => {
+      setMatch((current) => {
+        if (!current || current.status === "finished" ||
+          current.activePlayer !== "p2") return current;
+        const uid = chooseAiAction(current, "p2", difficulty);
+        return uid ? playCard(current, "p2", uid) : current;
+      });
+    }, difficulty === "champion" ? 450 : 700);
+    return () => window.clearTimeout(timer);
+  }, [match, onlineRoom, difficulty]);
+
+  const pollRoom = useCallback(async (room: OnlineRoom) => {
+    try {
+      const response = await fetch(
+        "/api/rooms?code=" + encodeURIComponent(room.code) +
+        "&token=" + encodeURIComponent(room.token),
+        { cache: "no-store" }
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "เชื่อมต่อห้องไม่สำเร็จ");
+      }
+      const next = { ...room, ...data } as OnlineRoom;
+      setOnlineRoom(next);
+      setOnlineError("");
+      if (next.match) setMatch(next.match);
+      if (next.status === "active" || next.status === "finished") {
+        setScreen("match");
+      }
+    } catch {
+      setOnlineError("การเชื่อมต่อสะดุด กำลังลองใหม่…");
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!onlineRoom || onlineRoom.status === "finished") return;
+    const timer = window.setInterval(() => pollRoom(onlineRoom), 1400);
+    return () => window.clearInterval(timer);
+  }, [onlineRoom, pollRoom]);
+
+  const navigate = (next: Screen) => {
+    if (next !== "match") {
+      setMatch(null);
+      setOnlineRoom(null);
+    }
+    setScreen(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const startAi = (style: AiStyle, level: Difficulty) => {
+    setDifficulty(level);
+    const next = createMatch(deck, buildPresetDeck(style), {
+      p1Name: playerName,
+      p2Name: AI_PRESETS.find((item) => item.id === style)?.name || "AI",
+      seed: Date.now(),
+    });
+    setMatch(next);
+    setOnlineRoom(null);
+    setScreen("match");
+  };
+
+  const roomRequest = async (body: Record<string, unknown>) => {
+    setOnlineBusy(true);
+    setOnlineError("");
+    try {
+      const response = await fetch("/api/rooms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "เชื่อมต่อห้องไม่สำเร็จ");
+      }
+      const room = data as OnlineRoom;
+      setOnlineRoom(room);
+      setPlayerName(String(body.playerName || playerName));
+      localStorage.setItem(
+        PROFILE_STORAGE,
+        JSON.stringify({ name: body.playerName || playerName })
+      );
+      if (room.match) setMatch(room.match);
+      setScreen(room.status === "waiting" ? "lobby" : "match");
+    } catch (error) {
+      setOnlineError(
+        error instanceof Error ? error.message : "เชื่อมต่อห้องไม่สำเร็จ"
+      );
+    } finally {
+      setOnlineBusy(false);
+    }
+  };
+
+  const handlePlay = async (uid: string) => {
+    if (!match) return;
+    if (!onlineRoom) {
+      setMatch((current) =>
+        current ? playCard(current, "p1", uid) : current
+      );
+      return;
+    }
+    try {
+      const response = await fetch("/api/rooms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "play",
+          code: onlineRoom.code,
+          token: onlineRoom.token,
+          uid,
+          version: onlineRoom.version,
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        if (data.match) {
+          setOnlineRoom({ ...onlineRoom, ...data } as OnlineRoom);
+          setMatch(data.match);
+        }
+        throw new Error(data.error || "เล่นการ์ดไม่สำเร็จ");
+      }
+      const next = { ...onlineRoom, ...data } as OnlineRoom;
+      setOnlineRoom(next);
+      if (next.match) setMatch(next.match);
+    } catch (error) {
+      setToast(error instanceof Error ? error.message : "เล่นการ์ดไม่สำเร็จ");
+    }
+  };
+
+  return (
+    <div className="app-shell">
+      <TopBar screen={screen} onNavigate={navigate} />
+      {screen === "home" ? (
+        <HomeScreen deck={deck} onNavigate={navigate}
+          installPrompt={installPrompt}
+          onInstall={async () => {
+            if (!installPrompt) return;
+            await installPrompt.prompt();
+            setInstallPrompt(null);
+          }} />
+      ) : null}
+      {screen === "decks" ? (
+        <DeckBuilder deck={deck} setDeck={setDeck}
+          deckName={deckName} setDeckName={setDeckName}
+          onPlay={() => navigate("play")} />
+      ) : null}
+      {screen === "play" ? (
+        <PlayScreen deck={deck} deckName={deckName}
+          onStartAi={startAi} busy={onlineBusy} error={onlineError}
+          onCreateRoom={(name) =>
+            roomRequest({ action: "create", playerName: name, deckIds: deck })
+          }
+          onJoinRoom={(code, name) =>
+            roomRequest({ action: "join", code, playerName: name, deckIds: deck })
+          } />
+      ) : null}
+      {screen === "lobby" && onlineRoom ? (
+        <LobbyScreen room={onlineRoom}
+          onCopy={async () => {
+            await navigator.clipboard?.writeText(onlineRoom.code);
+            setToast("คัดลอกรหัสห้องแล้ว");
+          }}
+          onLeave={() => navigate("home")} />
+      ) : null}
+      {screen === "match" && match ? (
+        <MatchScreen match={match}
+          playerKey={onlineRoom?.playerKey || "p1"}
+          online={Boolean(onlineRoom)}
+          connection={onlineError ? "กำลังเชื่อมต่อใหม่" : "เชื่อมต่อแล้ว"}
+          onPlay={handlePlay}
+          onExit={() => navigate("home")} />
+      ) : null}
+      <BottomNav screen={screen} onNavigate={navigate} />
+      {toast ? <div className="toast" role="status">{toast}</div> : null}
+    </div>
+  );
+}

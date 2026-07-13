@@ -1,0 +1,658 @@
+[
+  {
+    "id": "kara_00",
+    "name": "Yamamoto Taketora",
+    "nameJp": "山本 猛虎",
+    "legacyName": "Hinata Shoyo",
+    "file": "/cards/yamamoto-taketora--kara-00.jpg",
+    "type": "player",
+    "stats": {
+      "position": "OH",
+      "roleThai": "ตัวตบหัวเร็ว",
+      "serve": 3,
+      "receive": 3,
+      "set": 1,
+      "attack": 8,
+      "block": 2,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "หลังการโจมตีนี้ชนะ: จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "kara_01",
+    "name": "Miya Atsumu",
+    "nameJp": "宮 侑",
+    "legacyName": "Kageyama Tobio",
+    "file": "/cards/miya-atsumu--kara-01.jpg",
+    "type": "player",
+    "stats": {
+      "position": "S",
+      "roleThai": "เซตเตอร์อัจฉริยะ",
+      "serve": 5,
+      "receive": 4,
+      "set": 8,
+      "attack": 3,
+      "block": 2,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้เซตบอล: เพิ่มพลังโจมตีครั้งนี้เท่ากับค่าเซตของใบนี้"
+  },
+  {
+    "id": "kara_02",
+    "name": "Haiba Lev",
+    "nameJp": "灰羽 リエーフ",
+    "legacyName": "Sugawara Koushi",
+    "file": "/cards/haiba-lev--kara-02.jpg",
+    "type": "player",
+    "stats": {
+      "position": "S",
+      "roleThai": "เซตเตอร์รอง",
+      "serve": 6,
+      "receive": 4,
+      "set": 7,
+      "attack": 2,
+      "block": 1,
+      "canServe": true
+    },
+    "copies": 2,
+    "effectThai": "เมื่อใช้ใบนี้เซตบอล: จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "kara_03",
+    "name": "Kuroo Tetsurou",
+    "nameJp": "黒尾 鉄朗",
+    "legacyName": "Daichi Sawamura",
+    "file": "/cards/kuroo-tetsurou--kara-03.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "กัปตันทีม",
+      "serve": 5,
+      "receive": 6,
+      "set": 2,
+      "attack": 5,
+      "block": 4,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้รับบอล: พลังรับ +1"
+  },
+  {
+    "id": "kara_04",
+    "name": "Yahaba Shigeru",
+    "nameJp": "矢巾 秀",
+    "legacyName": "Asahi Azumane",
+    "file": "/cards/yahaba-shigeru--kara-04.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "เอซใจสลาย",
+      "serve": 4,
+      "receive": 3,
+      "set": 1,
+      "attack": 9,
+      "block": 3,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "ถ้าทีมกำลังตามหลัง เมื่อใช้ใบนี้โจมตี: พลังโจมตี +1"
+  },
+  {
+    "id": "kara_05",
+    "name": "Shibayama Yuuki",
+    "nameJp": "芝山 優生",
+    "legacyName": "Nishinoya Yuu",
+    "file": "/cards/shibayama-yuuki--kara-05.jpg",
+    "type": "player",
+    "stats": {
+      "position": "L",
+      "roleThai": "ลิเบโร่เทพ",
+      "serve": 0,
+      "receive": 10,
+      "set": 2,
+      "attack": 0,
+      "block": 0,
+      "canServe": false
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้รับบอล: พลังรับ +2"
+  },
+  {
+    "id": "kara_06",
+    "name": "Semi Eita",
+    "nameJp": "瀬見 英太",
+    "legacyName": "Tanaka Ryunosuke",
+    "file": "/cards/semi-eita--kara-06.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "หัวร้อนพลังตบแรง",
+      "serve": 5,
+      "receive": 4,
+      "set": 1,
+      "attack": 7,
+      "block": 3,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "ถ้าทีมกำลังตามหลัง เมื่อใช้ใบนี้โจมตี: พลังโจมตี +2"
+  },
+  {
+    "id": "kara_07",
+    "name": "Ojiro Aran",
+    "nameJp": "尾白 アラン",
+    "legacyName": "Tsukishima Kei",
+    "file": "/cards/ojiro-aran--kara-07.jpg",
+    "type": "player",
+    "stats": {
+      "position": "MB",
+      "roleThai": "บล็อกเยาะเย้ย",
+      "serve": 3,
+      "receive": 3,
+      "set": 1,
+      "attack": 5,
+      "block": 8,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้บล็อก: พลังบล็อกรวม +1"
+  },
+  {
+    "id": "kara_08",
+    "name": "Tanaka Ryunosuke",
+    "nameJp": "田中 龍之介",
+    "legacyName": "Yamaguchi Tadashi",
+    "file": "/cards/tanaka-ryunosuke--kara-08.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "เสิร์ฟลูกเคิร์ฟ",
+      "serve": 8,
+      "receive": 3,
+      "set": 1,
+      "attack": 4,
+      "block": 2,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้เสิร์ฟ: พลังเสิร์ฟ +1"
+  },
+  {
+    "id": "kara_09",
+    "name": "Yamagata Hayato",
+    "nameJp": "山形 隼人",
+    "legacyName": "Ennoshita Chikara",
+    "file": "/cards/yamagata-hayato--kara-09.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "กัปตันสำรองใจเย็น",
+      "serve": 4,
+      "receive": 5,
+      "set": 2,
+      "attack": 5,
+      "block": 3,
+      "canServe": true
+    },
+    "copies": 2,
+    "effectThai": "เมื่อใช้ใบนี้รับบอล: จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "kara_10",
+    "name": "Kai Nobuyuki",
+    "nameJp": "海 信行",
+    "legacyName": "Yachi Hitoka",
+    "file": "/cards/kai-nobuyuki--kara-10.jpg",
+    "type": "player",
+    "stats": {
+      "position": "MG",
+      "roleThai": "ผู้จัดการทีม",
+      "serve": 0,
+      "receive": 2,
+      "set": 2,
+      "attack": 0,
+      "block": 0,
+      "canServe": false
+    },
+    "copies": 2,
+    "effectThai": "เมื่อเล่นใบนี้: จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "kara_11",
+    "name": "Ohira Reon",
+    "nameJp": "大平 獅音",
+    "legacyName": "Kiyoko Shimizu",
+    "file": "/cards/ohira-reon--kara-11.jpg",
+    "type": "player",
+    "stats": {
+      "position": "MG",
+      "roleThai": "ผู้จัดการทีมมือทอง",
+      "serve": 0,
+      "receive": 2,
+      "set": 2,
+      "attack": 0,
+      "block": 0,
+      "canServe": false
+    },
+    "copies": 2,
+    "effectThai": "เมื่อเล่นใบนี้: นำการ์ด 1 ใบจากกองทิ้งขึ้นมือ"
+  },
+  {
+    "id": "kara_12",
+    "name": "Kozume Kenma",
+    "nameJp": "孤爪 研磨",
+    "legacyName": "แผนตีเร็วสองจังหวะ",
+    "file": "/cards/kozume-kenma--kara-12.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การโจมตีครั้งนี้: พลังโจมตี +3"
+  },
+  {
+    "id": "kara_13",
+    "name": "Numai Kazuma",
+    "nameJp": "沼井 和馬",
+    "legacyName": "เสียงเชียร์จากอัฒจันทร์",
+    "file": "/cards/numai-kazuma--kara-13.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "kara_14",
+    "name": "Koganegawa Kanji",
+    "nameJp": "黄金川 貫至",
+    "legacyName": "ไทม์เอาต์กระตุ้นทีม",
+    "file": "/cards/koganegawa-kanji--kara-14.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "จั่วการ์ด 2 ใบ แล้วเลือกทิ้งการ์ดจากมือ 1 ใบ"
+  },
+  {
+    "id": "kara_15",
+    "name": "Watari Shinji",
+    "nameJp": "渡 親治",
+    "legacyName": "วิเคราะห์คู่แข่ง",
+    "file": "/cards/watari-shinji--kara-15.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การรับบอลครั้งนี้: พลังรับ +2"
+  },
+  {
+    "id": "kara_16",
+    "name": "Fukunaga Shouhei",
+    "nameJp": "福永 招平",
+    "legacyName": "จังหวะรับลูกสมบูรณ์แบบ",
+    "file": "/cards/fukunaga-shouhei--kara-16.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การรับบอลครั้งนี้: พลังรับ +4"
+  },
+  {
+    "id": "kara_17",
+    "name": "Nishinoya Yuu",
+    "nameJp": "西谷 夕",
+    "legacyName": "พลังใจสุดท้าย",
+    "file": "/cards/nishinoya-yuu--kara-17.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การโจมตีหรือบล็อกครั้งนี้: พลัง +3"
+  },
+  {
+    "id": "kara_18",
+    "name": "Inuoka Sou",
+    "nameJp": "犬岡 走",
+    "legacyName": "กำแพงเหล็กคาราสึโนะ",
+    "file": "/cards/inuoka-sou--kara-18.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การบล็อกครั้งนี้: พลังบล็อกรวม +4"
+  },
+  {
+    "id": "kara_19",
+    "name": "Yamiji Takeyuki",
+    "nameJp": "闇路 建行",
+    "legacyName": "โค้ชสั่งเกม",
+    "file": "/cards/yamiji-takeyuki--kara-19.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "riva_00",
+    "name": "Inuoka Sou",
+    "nameJp": "犬岡 走",
+    "legacyName": "Kuroo Tetsurou",
+    "file": "/cards/inuoka-sou--riva-00.jpg",
+    "type": "player",
+    "stats": {
+      "position": "MB",
+      "roleThai": "กัปตันหัวหน้าโจรสลัด",
+      "serve": 4,
+      "receive": 4,
+      "set": 2,
+      "attack": 5,
+      "block": 8,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้บล็อก: พลังบล็อกรวม +1"
+  },
+  {
+    "id": "riva_01",
+    "name": "Yaku Morisuke",
+    "nameJp": "夜久 衛輔",
+    "legacyName": "Kenma Kozume",
+    "file": "/cards/yaku-morisuke--riva-01.jpg",
+    "type": "player",
+    "stats": {
+      "position": "S",
+      "roleThai": "เซตเตอร์สมองกล",
+      "serve": 3,
+      "receive": 5,
+      "set": 8,
+      "attack": 2,
+      "block": 1,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้เซตบอล: จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "riva_02",
+    "name": "Kuroo Tetsurou",
+    "nameJp": "黒尾 鉄朗",
+    "legacyName": "Yaku Morisuke",
+    "file": "/cards/kuroo-tetsurou--riva-02.jpg",
+    "type": "player",
+    "stats": {
+      "position": "L",
+      "roleThai": "ลิเบโร่มือหนึ่ง",
+      "serve": 0,
+      "receive": 10,
+      "set": 2,
+      "attack": 0,
+      "block": 0,
+      "canServe": false
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้รับบอล: พลังรับ +2"
+  },
+  {
+    "id": "riva_03",
+    "name": "Kuroo Tetsurou",
+    "nameJp": "黒尾 鉄朗",
+    "legacyName": "Lev Haiba",
+    "file": "/cards/kuroo-tetsurou--riva-03.jpg",
+    "type": "player",
+    "stats": {
+      "position": "MB",
+      "roleThai": "ยักษ์หนุ่มไฟแรง",
+      "serve": 5,
+      "receive": 2,
+      "set": 1,
+      "attack": 7,
+      "block": 6,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้โจมตี: พลังโจมตี +2"
+  },
+  {
+    "id": "riva_04",
+    "name": "Inuoka Sou",
+    "nameJp": "犬岡 走",
+    "legacyName": "Yamamoto Taketora",
+    "file": "/cards/inuoka-sou--riva-04.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "เอซจอมพลัง",
+      "serve": 5,
+      "receive": 3,
+      "set": 1,
+      "attack": 9,
+      "block": 3,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "ถ้าทีมกำลังตามหลัง เมื่อใช้ใบนี้โจมตี: พลังโจมตี +1"
+  },
+  {
+    "id": "riva_05",
+    "name": "Teshiro Tamahiko",
+    "nameJp": "手白 球彦",
+    "legacyName": "Fukunaga Shouhei",
+    "file": "/cards/teshiro-tamahiko--riva-05.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "นักตบเงียบ",
+      "serve": 4,
+      "receive": 4,
+      "set": 1,
+      "attack": 6,
+      "block": 3,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "ฝ่ายตรงข้ามจะไม่เห็นการ์ดใบนี้จนกว่าจะเปิดใช้"
+  },
+  {
+    "id": "riva_06",
+    "name": "Inuoka Sou",
+    "nameJp": "犬岡 走",
+    "legacyName": "Inuoka Sou",
+    "file": "/cards/inuoka-sou--riva-06.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "พลังบวกไม่มีหมด",
+      "serve": 4,
+      "receive": 4,
+      "set": 1,
+      "attack": 6,
+      "block": 3,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "ถ้าทีมกำลังตามหลัง เมื่อเล่นใบนี้: จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "riva_07",
+    "name": "Haiba Lev",
+    "nameJp": "灰羽 リエーフ",
+    "legacyName": "Shibayama Yuuki",
+    "file": "/cards/haiba-lev--riva-07.jpg",
+    "type": "player",
+    "stats": {
+      "position": "L",
+      "roleThai": "ลิเบโร่สำรองใจสู้",
+      "serve": 0,
+      "receive": 8,
+      "set": 2,
+      "attack": 0,
+      "block": 0,
+      "canServe": false
+    },
+    "copies": 2,
+    "effectThai": "เมื่อใช้ใบนี้รับบอล: พลังรับ +1"
+  },
+  {
+    "id": "riva_08",
+    "name": "Akaashi Keiji",
+    "nameJp": "赤葦 京治",
+    "legacyName": "Kai Nobuyuki",
+    "file": "/cards/akaashi-keiji--riva-08.jpg",
+    "type": "player",
+    "stats": {
+      "position": "MB",
+      "roleThai": "รองกัปตันหัวเย็น",
+      "serve": 4,
+      "receive": 5,
+      "set": 2,
+      "attack": 5,
+      "block": 6,
+      "canServe": true
+    },
+    "copies": 3,
+    "effectThai": "เมื่อใช้ใบนี้บล็อก: พลังบล็อกรวม +1"
+  },
+  {
+    "id": "riva_09",
+    "name": "Teshiro Tamahiko",
+    "nameJp": "手白 球彦",
+    "legacyName": "Naoi Koutarou",
+    "file": "/cards/teshiro-tamahiko--riva-09.jpg",
+    "type": "player",
+    "stats": {
+      "position": "MG",
+      "roleThai": "โค้ชข้อมูล",
+      "serve": 0,
+      "receive": 2,
+      "set": 2,
+      "attack": 0,
+      "block": 0,
+      "canServe": false
+    },
+    "copies": 2,
+    "effectThai": "เมื่อเล่นใบนี้: จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "riva_10",
+    "name": "Yaku Morisuke",
+    "nameJp": "夜久 衛輔",
+    "legacyName": "Nekomata Yasufumi",
+    "file": "/cards/yaku-morisuke--riva-10.jpg",
+    "type": "player",
+    "stats": {
+      "position": "MG",
+      "roleThai": "หัวหน้าโค้ชผู้เขี้ยวลากดิน",
+      "serve": 0,
+      "receive": 2,
+      "set": 2,
+      "attack": 0,
+      "block": 0,
+      "canServe": false
+    },
+    "copies": 2,
+    "effectThai": "เมื่อเล่นใบนี้: นำการ์ด 1 ใบจากกองทิ้งขึ้นมือ"
+  },
+  {
+    "id": "riva_11",
+    "name": "Tendou Satori",
+    "nameJp": "天童 覚",
+    "legacyName": "Teshiro Yuuji",
+    "file": "/cards/tendou-satori--riva-11.jpg",
+    "type": "player",
+    "stats": {
+      "position": "WS",
+      "roleThai": "นักตบตัวสำรอง",
+      "serve": 4,
+      "receive": 4,
+      "set": 1,
+      "attack": 6,
+      "block": 3,
+      "canServe": true
+    },
+    "copies": 2,
+    "effectThai": "ถ้าทีมกำลังตามหลัง เมื่อใช้ใบนี้โจมตี: พลังโจมตี +1"
+  },
+  {
+    "id": "riva_12",
+    "name": "Kai Nobuyuki",
+    "nameJp": "海 信行",
+    "legacyName": "กำแพงเหล็กสามคน",
+    "file": "/cards/kai-nobuyuki--riva-12.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การบล็อกครั้งนี้: พลังบล็อกรวม +4"
+  },
+  {
+    "id": "riva_13",
+    "name": "Kyoutani Kentarou",
+    "nameJp": "京谷 賢太郎",
+    "legacyName": "จิตวิทยาสนามกีฬา",
+    "file": "/cards/kyoutani-kentarou--riva-13.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "สุ่มทิ้งการ์ด 1 ใบจากมือฝ่ายตรงข้าม"
+  },
+  {
+    "id": "riva_14",
+    "name": "Towada Yoshiki",
+    "nameJp": "十和田 良樹",
+    "legacyName": "แท็กติกสลับตำแหน่ง",
+    "file": "/cards/towada-yoshiki--riva-14.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "จั่วการ์ด 1 ใบ"
+  },
+  {
+    "id": "riva_15",
+    "name": "Haiba Lev",
+    "nameJp": "灰羽 リエーフ",
+    "legacyName": "ไทม์เอาต์พลิกเกม",
+    "file": "/cards/haiba-lev--riva-15.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "จั่วการ์ด 2 ใบ แล้วเลือกทิ้งการ์ดจากมือ 1 ใบ"
+  },
+  {
+    "id": "riva_16",
+    "name": "Obara Yutaka",
+    "nameJp": "小原 豊",
+    "legacyName": "สัญชาตญาณนักล่า",
+    "file": "/cards/obara-yutaka--riva-16.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การโจมตีครั้งนี้: พลังโจมตี +3"
+  },
+  {
+    "id": "riva_17",
+    "name": "Yamamoto Taketora",
+    "nameJp": "山本 猛虎",
+    "legacyName": "ทีมเวิร์คไร้รอยต่อ",
+    "file": "/cards/yamamoto-taketora--riva-17.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การรับบอลครั้งนี้: พลังรับ +2"
+  },
+  {
+    "id": "riva_18",
+    "name": "Kore ga \"Tsunagu\" to Iu Koto da",
+    "nameJp": "これが“繋ぐ”ということだ",
+    "legacyName": "แผนดักรับสมบูรณ์แบบ",
+    "file": "/cards/kore-ga-tsunagu-to-iu-koto-da--riva-18.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การรับบอลครั้งนี้: พลังรับ +4"
+  },
+  {
+    "id": "riva_19",
+    "name": "Tendou Satori",
+    "nameJp": "天童 覚",
+    "legacyName": "จิตใจนักสู้แห่งบัลลังก์",
+    "file": "/cards/tendou-satori--riva-19.jpg",
+    "type": "tactic",
+    "stats": null,
+    "copies": 1,
+    "effectThai": "การโจมตีหรือบล็อกครั้งนี้: พลัง +3"
+  }
+]
