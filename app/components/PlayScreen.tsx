@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { DECK_SIZE, type AiStyle, type Difficulty } from "../game-data";
+import { DECK_SIZE, deckErrors, type AiStyle, type Difficulty } from "../game-data";
 import { AppMark } from "./Shell";
 import { AiSetup } from "./AiSetup";
 import { OnlineSetup } from "./OnlineSetup";
@@ -20,7 +20,8 @@ export function PlayScreen({
   const [mode, setMode] = useState<"ai" | "online">("ai");
   const [style, setStyle] = useState<AiStyle>("quick");
   const [difficulty, setDifficulty] = useState<Difficulty>("pro");
-  const ready = deck.length === DECK_SIZE;
+  const issues = deckErrors(deck);
+  const ready = issues.length === 0;
 
   return (
     <main className="play-screen page-enter">
@@ -35,8 +36,8 @@ export function PlayScreen({
       {!ready ? (
         <section className="empty-state">
           <AppMark />
-          <h2>เด็คยังไม่ครบ 24 ใบ</h2>
-          <p>กลับไปเลือกการ์ดให้ครบก่อนเริ่มการแข่งขัน</p>
+          <h2>เด็คยังไม่พร้อม</h2>
+          <p>{issues[0] || "กลับไปตรวจเด็คก่อนเริ่มการแข่งขัน"}</p>
         </section>
       ) : (
         <section className="match-setup">

@@ -7,9 +7,12 @@ import {
   type StoredMatchState,
 } from "@/db/schema";
 import {
+  applyCommand,
   createMatch,
-  playCard,
+  MATCH_RULES,
   sanitizeMatchForPlayer,
+  type GameCommand,
+  validateDeck,
 } from "@/lib/game-engine";
 
 type PlayerKey = "p1" | "p2";
@@ -20,7 +23,7 @@ type EnginePlayer = Parameters<typeof sanitizeMatchForPlayer>[1];
 const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const ROOM_CODE_LENGTH = 5;
 const MAX_BODY_BYTES = 64 * 1024;
-const MAX_DECK_SIZE = 80;
+const MAX_CHOICE_CARDS = 20;
 const MAX_PLAYER_NAME_LENGTH = 32;
 
 type RequestBody = {
@@ -30,6 +33,7 @@ type RequestBody = {
   code?: unknown;
   token?: unknown;
   uid?: unknown;
+  command?: unknown;
   version?: unknown;
 };
 
@@ -96,11 +100,11 @@ function normalizePlayerName(value: unknown) {
 }
 
 function normalizeDeckIds(value: unknown) {
-  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_DECK_SIZE) {
+  if (!Array.isArray(value) || value.length !== MATCH_RULES.deckSize) {
     throw new ApiError(
       400,
       "invalid_deck",
-      `deckIds must contain 1-${MAX_DECK_SIZE} card ids.`
+      `deckIds must contain exactly ${MATCH_RULES.deckSize} card ids.`
     );
   }
 
@@ -114,6 +118,12 @@ function normalizeDeckIds(value: unknown) {
     return cardId;
   });
 
+  try {
+    validateDeck("p1", deckIds);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Deck is not valid.";
+    throw new ApiError(422, "invalid_deck", message);
+  }
   return deckIds;
 }
 
@@ -165,6 +175,51 @@ function normalizeUid(value: unknown) {
     throw new ApiError(400, "invalid_card_uid", "A valid card uid is required.");
   }
   return value;
+}
+
+
+function normalizeCommand(value: unknown): GameCommand {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new ApiError(400, "invalid_command", "A valid game command is required.");
+  }
+  const command = value as Record<string, unknown>;
+  switch (command.type) {
+    case "playCard": {
+      const uid = normalizeUid(command.uid);
+      if (command.mode === undefined) return { type: "playCard", uid };
+      if (command.mode !== "action" && command.mode !== "event") {
+        throw new ApiError(400, "invalid_command", "Card mode must be action or event.");
+      }
+      return { type: "playCard", uid, mode: command.mode };
+    }
+    case "chooseDefense":
+      if (command.route !== "receive" && command.route !== "block") {
+        throw new ApiError(400, "invalid_command", "Defense route must be receive or block.");
+      }
+      return { type: "chooseDefense", route: command.route };
+    case "finishBlock":
+      return { type: "finishBlock" };
+    case "pass":
+      return { type: "pass" };
+    case "lost":
+      return { type: "lost", reason: "ผู้เล่นประกาศ LOST" };
+    case "resolveChoice": {
+      const choiceId = normalizeUid(command.choiceId);
+      if (
+        !Array.isArray(command.cardUids) ||
+        command.cardUids.length > MAX_CHOICE_CARDS
+      ) {
+        throw new ApiError(400, "invalid_command", "Choice contains too many cards.");
+      }
+      return {
+        type: "resolveChoice",
+        choiceId,
+        cardUids: command.cardUids.map(normalizeUid),
+      };
+    }
+    default:
+      throw new ApiError(400, "invalid_command", "Unknown game command.");
+  }
 }
 
 function normalizeVersion(value: unknown) {
@@ -381,10 +436,10 @@ async function conflictPayload(room: Room, token: string, playerKey: PlayerKey) 
   );
 }
 
-async function playRoom(body: RequestBody) {
+async function commandRoom(body: RequestBody) {
   const code = normalizeRoomCode(body.code);
   const token = normalizeToken(body.token);
-  const uid = normalizeUid(body.uid);
+  const command = normalizeCommand(body.command);
   const expectedVersion = normalizeVersion(body.version);
   const room = await roomByCode(code);
   if (!room) {
@@ -399,15 +454,15 @@ async function playRoom(body: RequestBody) {
     throw new ApiError(409, "room_not_active", "Room does not have an active match.");
   }
 
-  let nextMatch: ReturnType<typeof playCard>;
+  let nextMatch: ReturnType<typeof applyCommand>;
   try {
-    nextMatch = playCard(
-      room.matchState as Parameters<typeof playCard>[0],
-      playerKey as Parameters<typeof playCard>[1],
-      uid
+    nextMatch = applyCommand(
+      room.matchState as Parameters<typeof applyCommand>[0],
+      playerKey as Parameters<typeof applyCommand>[1],
+      command
     );
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Card cannot be played.";
+    const message = error instanceof Error ? error.message : "Command cannot be applied.";
     throw new ApiError(422, "invalid_move", message);
   }
 
@@ -464,8 +519,18 @@ export async function POST(request: Request) {
     const body = await readBody(request);
     if (body.action === "create") return await createRoom(body);
     if (body.action === "join") return await joinRoom(body);
-    if (body.action === "play") return await playRoom(body);
-    throw new ApiError(400, "invalid_action", "action must be create, join, or play.");
+    if (body.action === "command") return await commandRoom(body);
+    if (body.action === "play") {
+      return await commandRoom({
+        ...body,
+        command: { type: "playCard", uid: body.uid },
+      });
+    }
+    throw new ApiError(
+      400,
+      "invalid_action",
+      "action must be create, join, command, or play."
+    );
   } catch (error) {
     return publicError(error);
   }

@@ -2,50 +2,78 @@
 
 import type { CardDefinition } from "../game-data";
 
+const statText = (value: number | null) => value === null ? "—" : String(value);
+
 export function CollectionCard({
-  card, count, max, deckFull, onChange,
+  card, count, max, deckFull, eventLimitReached, onChange,
 }: {
   card: CardDefinition;
   count: number;
   max: number;
   deckFull: boolean;
+  eventLimitReached: boolean;
   onChange: (delta: number) => void;
 }) {
+  const cannotAdd = count >= max || deckFull || (card.kind === "event" && eventLimitReached);
   return (
     <article className={"collection-card" + (count ? " is-selected" : "")}>
       <div className="collection-image">
-        <img src={card.file} alt={"การ์ด " + card.name} loading="lazy" />
-        <span className={"type-chip type-chip--" + card.type}>
-          {card.type === "player" ? "ผู้เล่น" : "กลยุทธ์"}
+        <img src={card.file} alt={"การ์ด " + card.nameJa} loading="lazy" />
+        <span className={"type-chip type-chip--" + card.kind}>
+          {card.kind === "character" ? "ตัวละคร" : "อีเวนต์"}
         </span>
+        <span className="verified-chip" title="ประเภทจากฐานข้อมูลทางการ">✓ ทางการ</span>
         {count ? <b className="copy-count">×{count}</b> : null}
       </div>
       <div className="collection-body">
-        <p>{card.nameJp}</p>
-        <h3>{card.name}</h3>
+        <p>{card.cardNo} · {card.rarity} · {card.affiliationJa || card.setCode}</p>
+        <h3>{card.nameJa}</h3>
+        <span className="roman-name">{card.name}</span>
         {card.stats ? (
           <div className="mini-stats" aria-label="ค่าพลัง">
-            <span><i>ส</i>{card.stats.serve}</span>
-            <span><i>ร</i>{card.stats.receive}</span>
-            <span><i>ซ</i>{card.stats.set}</span>
-            <span><i>จ</i>{card.stats.attack}</span>
-            <span><i>บ</i>{card.stats.block}</span>
+            <span><i>เสิร์ฟ</i>{statText(card.stats.serve)}</span>
+            <span><i>บล็อก</i>{statText(card.stats.block)}</span>
+            <span><i>รับ</i>{statText(card.stats.receive)}</span>
+            <span><i>เซต</i>{statText(card.stats.toss)}</span>
+            <span><i>ตบ</i>{statText(card.stats.attack)}</span>
           </div>
-        ) : <div className="tactic-label">ACTION CARD</div>}
-        <p className="effect-copy">{card.effectThai}</p>
+        ) : <div className="event-label">EVENT CARD · {card.timingLabelsThai.join(" / ") || "ดูจังหวะบนการ์ด"}</div>}
+        {card.timingLabelsThai.length ? (
+          <div className="timing-chips" aria-label="จังหวะใช้การ์ด">
+            {card.timingLabelsThai.map((timing) => <span key={timing}>{timing}</span>)}
+          </div>
+        ) : null}
+        <p className="effect-copy">{card.effectPlainThai}</p>
+        <details className="card-rules">
+          <summary>อ่านเอฟเฟกต์ฉบับเต็ม</summary>
+          <strong>คำแปลไทย</strong>
+          <p>{card.effectThai}</p>
+          {card.annotationThai ? (
+            <>
+              <strong>คำอธิบายคีย์เวิร์ด</strong>
+              <p>{card.annotationThai}</p>
+            </>
+          ) : null}
+          <strong>ต้นฉบับญี่ปุ่น</strong>
+          <p lang="ja">{card.effectSourceJa}</p>
+          {card.annotationSourceJa && card.annotationSourceJa !== "-" ? (
+            <p lang="ja">{card.annotationSourceJa}</p>
+          ) : null}
+          <small>ประเภท: {card.officialCategory} · แปลช่วยอ่านพร้อมเก็บต้นฉบับเพื่อตรวจเทียบ</small>
+        </details>
         <div className="card-counter">
           <button
             onClick={() => onChange(-1)}
             disabled={!count}
-            aria-label={"นำ " + card.name + " ออกจากเด็ค"}
+            aria-label={"นำ " + card.nameJa + " ออกจากเด็ค"}
           >
             −
           </button>
-          <span>{count}/{max}</span>
+          <span>{count}</span>
           <button
             onClick={() => onChange(1)}
-            disabled={count >= max || deckFull}
-            aria-label={"เพิ่ม " + card.name + " เข้าเด็ค"}
+            disabled={cannotAdd}
+            aria-label={"เพิ่ม " + card.nameJa + " เข้าเด็ค"}
           >
             ＋
           </button>

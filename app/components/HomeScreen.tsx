@@ -40,7 +40,7 @@ export function HomeScreen({
             </button>
           </div>
           <div className="feature-strip">
-            <div><b>40</b><span>การ์ดต้นฉบับ</span></div>
+            <div><b>{CARDS.length}</b><span>ภาพการ์ดตรวจแล้ว</span></div>
             <div><b>4</b><span>สไตล์ AI</span></div>
             <div><b>2P</b><span>ห้องออนไลน์</span></div>
           </div>
@@ -67,7 +67,7 @@ export function HomeScreen({
           <span className="mode-number">01</span>
           <div>
             <p>BUILD</p><h2>จัดเด็คของคุณ</h2>
-            <span>เลือก 24 ใบ พร้อมดูเอฟเฟกต์ภาษาไทยครบทุกใบ</span>
+            <span>เลือก 40 ใบ ดูประเภททางการ จังหวะใช้ และเอฟเฟกต์ไทยรายใบ</span>
           </div>
           <button onClick={() => onNavigate("decks")} aria-label="ไปหน้าจัดเด็ค">→</button>
         </article>

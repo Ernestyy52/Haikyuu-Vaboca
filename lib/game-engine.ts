@@ -1,29 +1,63 @@
-import rawCards from "../app/data/cards.json";
+import rawCards from "../app/data/cards.json" with { type: "json" };
 
 export type PlayerKey = "p1" | "p2";
-export type GamePhase = "serve" | "receive" | "set" | "attack" | "block" | "finished";
-export type PlayablePhase = Exclude<GamePhase, "finished">;
+export type CardKind = "character" | "event";
+export type LegacyCardType = "player" | "character" | "tactic" | "event";
+export type CharacterAction = "serve" | "block" | "receive" | "toss" | "attack";
+export type DefenseRoute = "receive" | "block";
+export type GamePhase = CharacterAction | "draw" | "defense" | "finished";
+export type PlayablePhase = CharacterAction;
+export type CardPlayMode = "action" | "event";
 export type AiDifficulty = "rookie" | "pro" | "champion";
+
+export const RULESET_VERSION = "break-official-2026-07-15.2";
 
 export interface CardStats {
   position?: string;
   roleThai?: string;
-  serve: number;
-  receive: number;
-  set: number;
-  attack: number;
-  block: number;
-  canServe: boolean;
+  serve?: number | null;
+  block?: number | null;
+  receive?: number | null;
+  toss?: number | null;
+  /** Compatibility alias used by the first prototype catalog. */
+  set?: number | null;
+  attack?: number | null;
+  /** Legacy catalogs encoded a dash as serve: 0 plus canServe: false. */
+  canServe?: boolean;
+}
+
+/** JSON-safe effect vocabulary. Unknown operations resolve as a logged no-op. */
+export interface EffectSpec {
+  op?: string;
+  kind?: string;
+  trigger?: string | string[];
+  amount?: number;
+  count?: number;
+  stat?: CharacterAction | "current" | string;
+  target?: "self" | "opponent" | PlayerKey | string;
+  mode?: "choose" | "random" | "top" | "weakest" | string;
+  from?: "hand" | "deck" | "discard" | "eventArea" | string;
+  to?: "hand" | "deck" | "discard" | "eventArea" | string;
+  effects?: EffectSpec[];
+  condition?: unknown;
+  [key: string]: unknown;
 }
 
 export interface CardDefinition {
   id: string;
+  /** Canonical rules identity shared by art variants. */
+  cardNo?: string;
   name: string;
   nameJp?: string;
   legacyName?: string;
   file?: string;
-  type: "player" | "tactic";
-  stats?: CardStats;
+  kind?: CardKind;
+  /** Compatibility only. New catalogs must use kind. */
+  type?: LegacyCardType;
+  stats?: CardStats | null;
+  playableAs?: CharacterAction[];
+  timings?: string[];
+  effectSpec?: EffectSpec | EffectSpec[] | null;
   copies?: number;
   effectThai?: string;
 }
@@ -31,10 +65,12 @@ export interface CardDefinition {
 export interface CardInstance {
   uid: string;
   cardId: string;
+  cardNo: string;
   owner: PlayerKey;
 }
 
-export type CardReference = Pick<CardInstance, 'uid' | 'cardId'> & {
+export type CardReference = Pick<CardInstance, "uid" | "cardId"> & {
+  cardNo?: string;
   owner?: PlayerKey;
 };
 
@@ -44,53 +80,68 @@ export interface PlayerState {
   deck: CardInstance[];
   hand: CardInstance[];
   discard: CardInstance[];
+  eventArea: CardInstance[];
+  setCards: CardInstance[];
   score: number;
   setsWon: number;
-  /** Populated only by sanitizeMatchForPlayer. */
+  lostSets: number;
   hiddenHandCount: number;
-  /** Populated only by sanitizeMatchForPlayer. */
   hiddenDeckCount: number;
+  hiddenSetCardCount: number;
 }
 
 export interface CourtPlay {
   player: PlayerKey;
   card: CardInstance;
+  action: CharacterAction;
   power: number;
 }
 
 export interface CourtState {
   serve: CourtPlay | null;
   receive: CourtPlay | null;
+  toss: CourtPlay | null;
+  /** Compatibility alias for clients that called toss "set". */
   set: CourtPlay | null;
   attack: CourtPlay | null;
+  /** Most recently committed blocker. */
   block: CourtPlay | null;
+  /** BREAK permits combined blockers. */
+  blockers: CourtPlay[];
 }
 
 export interface PendingPower {
   servePower: number;
+  tossPower: number;
+  /** Compatibility alias for tossPower. */
   setPower: number;
   attackPower: number;
+  blockPower: number;
+  offensePower: number;
+  counterOffenseBonus: number;
+  offensePlayer: PlayerKey | null;
+  defenseRoute: DefenseRoute | null;
 }
 
-export interface PlayerBonuses {
-  serve: number;
-  receive: number;
-  set: number;
-  attack: number;
-  block: number;
-}
+export type PlayerBonuses = Record<CharacterAction, number>;
 
 export interface MatchRules {
-  deckSize: 24;
+  deckSize: 40;
+  eventLimit: 8;
   startingHandSize: 6;
-  pointsToWinSet: 7;
-  winBy: 2;
-  setsToWinMatch: 2;
+  faceDownSetCards: 2;
+  lossesToLoseMatch: 3;
+  /** Compatibility fields; a BREAK set is one resolved rally. */
+  pointsToWinSet: 1;
+  winBy: 1;
+  setsToWinMatch: 3;
 }
 
 export interface SetResult {
   setNumber: number;
   winner: PlayerKey;
+  loser: PlayerKey;
+  reason: string;
   p1Score: number;
   p2Score: number;
 }
@@ -98,11 +149,15 @@ export interface SetResult {
 export type GameEventType =
   | "match-start"
   | "card-played"
-  | "tactic"
+  | "event"
+  | "event-unmodeled"
+  | "defense-chosen"
+  | "choice"
   | "draw"
   | "discard"
   | "recycle"
   | "point"
+  | "set-lost"
   | "set"
   | "match-end";
 
@@ -112,14 +167,30 @@ export interface GameEvent {
   message: string;
   actor?: PlayerKey;
   cardId?: string;
+  cardNo?: string;
   value?: number;
   winner?: PlayerKey;
+  loser?: PlayerKey;
+}
+
+export interface PendingChoice {
+  id: string;
+  player: PlayerKey;
+  resumePlayer: PlayerKey;
+  kind: "discard" | "recover";
+  sourceCardId: string;
+  candidateUids: string[];
+  min: number;
+  max: number;
+  remainingEffects: EffectSpec[];
 }
 
 export interface MatchState {
   [key: string]: unknown;
   id: string;
   status: "playing" | "finished";
+  rulesetVersion: string;
+  catalogVersion: string;
   phase: GamePhase;
   activePlayer: PlayerKey;
   server: PlayerKey;
@@ -129,11 +200,12 @@ export interface MatchState {
   players: Record<PlayerKey, PlayerState>;
   court: CourtState;
   pending: PendingPower;
+  pendingChoice: PendingChoice | null;
   bonuses: Record<PlayerKey, PlayerBonuses>;
   setHistory: SetResult[];
   lastPointWinner: PlayerKey | null;
+  lastSetLoser: PlayerKey | null;
   winner: PlayerKey | null;
-  /** Deterministic PRNG state. Sanitized snapshots replace it with zero. */
   rngState: number;
   rules: MatchRules;
   log: string[];
@@ -146,6 +218,21 @@ export interface CreateMatchOptions {
   seed?: number;
 }
 
+export type GameCommand =
+  | { type: "playCard"; uid: string; mode?: CardPlayMode; modes?: CardPlayMode[] }
+  | { type: "chooseDefense"; route: DefenseRoute }
+  | { type: "finishBlock" }
+  | { type: "pass" }
+  | { type: "lost"; reason?: string }
+  | {
+      type: "resolveChoice";
+      choiceId: string;
+      cardUids: string[];
+      min?: number;
+      max?: number;
+      candidateUids?: string[];
+    };
+
 export class GameRuleError extends Error {
   constructor(message: string) {
     super(message);
@@ -154,109 +241,132 @@ export class GameRuleError extends Error {
 }
 
 export const MATCH_RULES: MatchRules = Object.freeze({
-  deckSize: 24,
+  deckSize: 40,
+  eventLimit: 8,
   startingHandSize: 6,
-  pointsToWinSet: 7,
-  winBy: 2,
-  setsToWinMatch: 2,
+  faceDownSetCards: 2,
+  lossesToLoseMatch: 3,
+  pointsToWinSet: 1,
+  winBy: 1,
+  setsToWinMatch: 3,
 });
 
+const ACTIONS: readonly CharacterAction[] = [
+  "serve",
+  "block",
+  "receive",
+  "toss",
+  "attack",
+];
+
+const rawCatalog = rawCards as unknown as CardDefinition[];
 const catalog: Record<string, CardDefinition> = {};
-for (const card of rawCards as CardDefinition[]) {
-  catalog[card.id] = card;
+const catalogByCardNo: Record<string, CardDefinition[]> = {};
+for (const raw of rawCatalog) {
+  catalog[raw.id] = raw;
+  const cardNo = rulesIdentity(raw);
+  (catalogByCardNo[cardNo] ??= []).push(raw);
 }
 
-export const CARD_DEFINITIONS: Readonly<Record<string, CardDefinition>> = Object.freeze(catalog);
-
-const PHASES: readonly PlayablePhase[] = ["serve", "receive", "set", "attack", "block"];
+export const CARD_DEFINITIONS: Readonly<Record<string, CardDefinition>> =
+  Object.freeze(catalog);
+export const CARD_DEFINITIONS_BY_CARD_NO: Readonly<Record<string, CardDefinition[]>> =
+  Object.freeze(catalogByCardNo);
+export const CATALOG_VERSION = `catalog-${hashString(
+  rawCatalog
+    .map((card) => `${card.id}:${rulesIdentity(card)}:${getCardKind(card)}`)
+    .sort()
+    .join("|"),
+).toString(36)}`;
 
 const emptyCourt = (): CourtState => ({
   serve: null,
   receive: null,
+  toss: null,
   set: null,
   attack: null,
   block: null,
+  blockers: [],
 });
 
 const emptyPending = (): PendingPower => ({
   servePower: 0,
+  tossPower: 0,
   setPower: 0,
   attackPower: 0,
+  blockPower: 0,
+  offensePower: 0,
+  counterOffenseBonus: 0,
+  offensePlayer: null,
+  defenseRoute: null,
 });
 
 const emptyBonuses = (): PlayerBonuses => ({
   serve: 0,
-  receive: 0,
-  set: 0,
-  attack: 0,
   block: 0,
+  receive: 0,
+  toss: 0,
+  attack: 0,
 });
-
-type TacticRule =
-  | {
-      kind: "bonus";
-      amount: number;
-      target: "receive" | "attack" | "block" | "current";
-      allowed: readonly PlayablePhase[];
-    }
-  | {
-      kind: "draw";
-      amount: number;
-      discard: number;
-      allowed: readonly PlayablePhase[];
-    }
-  | {
-      kind: "random-discard";
-      allowed: readonly PlayablePhase[];
-    };
-
-const ANY_PHASE = PHASES;
-
-const TACTIC_RULES: Readonly<Record<string, TacticRule>> = Object.freeze({
-  kara_12: { kind: "bonus", amount: 3, target: "attack", allowed: ["attack"] },
-  kara_13: { kind: "draw", amount: 1, discard: 0, allowed: ANY_PHASE },
-  kara_14: { kind: "draw", amount: 2, discard: 1, allowed: ANY_PHASE },
-  kara_15: { kind: "bonus", amount: 2, target: "receive", allowed: ["receive"] },
-  kara_16: { kind: "bonus", amount: 4, target: "receive", allowed: ["receive"] },
-  kara_17: { kind: "bonus", amount: 3, target: "current", allowed: ["attack", "block"] },
-  kara_18: { kind: "bonus", amount: 4, target: "block", allowed: ["block"] },
-  kara_19: { kind: "draw", amount: 1, discard: 0, allowed: ANY_PHASE },
-  riva_12: { kind: "bonus", amount: 4, target: "block", allowed: ["block"] },
-  riva_13: { kind: "random-discard", allowed: ANY_PHASE },
-  riva_14: { kind: "draw", amount: 1, discard: 0, allowed: ANY_PHASE },
-  riva_15: { kind: "draw", amount: 2, discard: 1, allowed: ANY_PHASE },
-  riva_16: { kind: "bonus", amount: 3, target: "attack", allowed: ["attack"] },
-  riva_17: { kind: "bonus", amount: 2, target: "receive", allowed: ["receive"] },
-  riva_18: { kind: "bonus", amount: 4, target: "receive", allowed: ["receive"] },
-  riva_19: { kind: "bonus", amount: 3, target: "current", allowed: ["attack", "block"] },
-});
-
-const POWER_BONUS_BY_CARD: Readonly<
-  Record<string, Partial<Record<PlayablePhase, number>>>
-> = Object.freeze({
-  kara_03: { receive: 1 },
-  kara_05: { receive: 2 },
-  kara_07: { block: 1 },
-  kara_08: { serve: 1 },
-  riva_00: { block: 1 },
-  riva_02: { receive: 2 },
-  riva_03: { attack: 2 },
-  riva_07: { receive: 1 },
-  riva_08: { block: 1 },
-});
-
-const CONDITIONAL_ATTACK_BONUS: Readonly<Record<string, number>> = Object.freeze({
-  kara_04: 1,
-  kara_06: 2,
-  riva_04: 1,
-  riva_11: 1,
-});
-
-const DRAW_ON_ANY_PLAY = new Set(["kara_10", "riva_09"]);
-const RETURN_DISCARD_ON_PLAY = new Set(["kara_11", "riva_10"]);
 
 export function getCardDefinition(cardId: string): CardDefinition | undefined {
   return CARD_DEFINITIONS[cardId];
+}
+
+export function getCardKind(definition: CardDefinition): CardKind {
+  if (definition.kind === "character" || definition.kind === "event") {
+    return definition.kind;
+  }
+  if (definition.type === "tactic" || definition.type === "event") return "event";
+  return "character";
+}
+
+export function getCardRulesIdentity(card: CardDefinition | string): string {
+  const definition = typeof card === "string" ? CARD_DEFINITIONS[card] : card;
+  return definition ? rulesIdentity(definition) : String(card);
+}
+
+/** Null/missing is a dash and illegal; numeric zero remains legal. */
+export function getCharacterStat(
+  definition: CardDefinition,
+  action: CharacterAction,
+): number | null {
+  if (getCardKind(definition) !== "character" || !definition.stats) return null;
+  const legacy = definition.kind === undefined;
+  if (legacy && action === "serve" && definition.stats.canServe === false) return null;
+  const value =
+    action === "toss"
+      ? definition.stats.toss ?? definition.stats.set
+      : definition.stats[action];
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+export function isCharacterPlayableAs(
+  definition: CardDefinition,
+  action: CharacterAction,
+): boolean {
+  if (definition.playableAs && !definition.playableAs.includes(action)) {
+    return false;
+  }
+  return getCardKind(definition) === "character" &&
+    getCharacterStat(definition, action) !== null;
+}
+
+export function validateDeck(player: PlayerKey, ids: readonly string[]): void {
+  if (ids.length !== MATCH_RULES.deckSize) {
+    throw new GameRuleError(`เด็ค ${player} ต้องมี ${MATCH_RULES.deckSize} ใบพอดี`);
+  }
+  let eventCount = 0;
+  for (const id of ids) {
+    const definition = CARD_DEFINITIONS[id];
+    if (!definition) throw new GameRuleError(`ไม่พบข้อมูลการ์ด ${id}`);
+    if (getCardKind(definition) === "event") eventCount += 1;
+  }
+  if (eventCount > MATCH_RULES.eventLimit) {
+    throw new GameRuleError(
+      `เด็ค ${player} มี Event ได้ไม่เกิน ${MATCH_RULES.eventLimit} ใบ`,
+    );
+  }
 }
 
 export function createMatch(
@@ -271,21 +381,21 @@ export function createMatch(
     options.seed ?? hashString(`${p1DeckIds.join("|")}::${p2DeckIds.join("|")}`),
   );
   let rngState = seed;
-
-  const p1Cards = instantiateDeck("p1", p1DeckIds);
-  const p2Cards = instantiateDeck("p2", p2DeckIds);
-  const shuffledP1 = shuffleWithState(p1Cards, rngState);
+  const shuffledP1 = shuffleWithState(instantiateDeck("p1", p1DeckIds), rngState);
   rngState = shuffledP1.rngState;
-  const shuffledP2 = shuffleWithState(p2Cards, rngState);
+  const shuffledP2 = shuffleWithState(instantiateDeck("p2", p2DeckIds), rngState);
   rngState = shuffledP2.rngState;
   const serverRoll = nextRandom(rngState);
   rngState = serverRoll.rngState;
   const server: PlayerKey = serverRoll.value < 0.5 ? "p1" : "p2";
 
   const state: MatchState = {
-    id: `match-${seed.toString(36)}-${hashString(p1DeckIds.concat(p2DeckIds).join("|"))
-      .toString(36)}`,
+    id: `match-${seed.toString(36)}-${hashString(
+      p1DeckIds.concat(p2DeckIds).join("|"),
+    ).toString(36)}`,
     status: "playing",
+    rulesetVersion: RULESET_VERSION,
+    catalogVersion: CATALOG_VERSION,
     phase: "serve",
     activePlayer: server,
     server,
@@ -298,9 +408,11 @@ export function createMatch(
     },
     court: emptyCourt(),
     pending: emptyPending(),
+    pendingChoice: null,
     bonuses: { p1: emptyBonuses(), p2: emptyBonuses() },
     setHistory: [],
     lastPointWinner: null,
+    lastSetLoser: null,
     winner: null,
     rngState,
     rules: MATCH_RULES,
@@ -308,8 +420,10 @@ export function createMatch(
     events: [],
   };
 
-  drawToStartingHand(state, "p1");
-  drawToStartingHand(state, "p2");
+  reserveFaceDownSetCards(state, "p1");
+  reserveFaceDownSetCards(state, "p2");
+  drawToHandSize(state, "p1", state.rules.startingHandSize);
+  drawToHandSize(state, "p2", state.rules.startingHandSize);
   pushEvent(state, {
     type: "match-start",
     message: `${state.players[server].name} เริ่มเสิร์ฟ`,
@@ -318,162 +432,363 @@ export function createMatch(
   return state;
 }
 
+export function getCardPlayModes(
+  state: MatchState,
+  actor: PlayerKey,
+  cardInstance: CardReference,
+): CardPlayMode[] {
+  if (state.status !== "playing" || state.phase === "finished") return [];
+  if (state.pendingChoice || state.activePlayer !== actor) return [];
+  if (cardInstance.owner !== undefined && cardInstance.owner !== actor) return [];
+  if (!state.players[actor].hand.some((card) => card.uid === cardInstance.uid)) return [];
+  const definition = CARD_DEFINITIONS[cardInstance.cardId];
+  if (!definition) return [];
+
+  const modes: CardPlayMode[] = [];
+  if (isActionPhase(state.phase) && isCharacterPlayableAs(definition, state.phase)) {
+    modes.push("action");
+  }
+  if (getCardKind(definition) === "event") {
+    if (timingAllows(definition, state.phase)) modes.push("event");
+  } else if (
+    hasNoCharacterStats(definition) &&
+    definition.timings &&
+    definition.timings.length > 0 &&
+    timingAllows(definition, state.phase)
+  ) {
+    // Official all-dash CHARACTER cards enter Event Area instead of an action.
+    modes.push("event");
+  }
+  return modes;
+}
+
 export function legalCard(
   state: MatchState,
   actor: PlayerKey,
   cardInstance: CardReference,
 ): boolean {
-  if (state.status !== "playing" || state.phase === "finished") return false;
-  if (state.activePlayer !== actor) return false;
-  if (cardInstance.owner !== undefined && cardInstance.owner !== actor) return false;
-  if (!state.players[actor].hand.some((card) => card.uid === cardInstance.uid)) return false;
-
-  const definition = CARD_DEFINITIONS[cardInstance.cardId];
-  if (!definition) return false;
-
-  if (definition.type === "tactic") {
-    const rule = TACTIC_RULES[definition.id];
-    return Boolean(rule?.allowed.includes(state.phase));
-  }
-
-  if (!definition.stats) return false;
-  if (state.phase === "serve") return definition.stats.canServe;
-  return true;
+  return getCardPlayModes(state, actor, cardInstance).length > 0;
 }
 
-export function playCard(state: MatchState, actor: PlayerKey, uid: string): MatchState {
+export function getLegalCommands(state: MatchState, actor: PlayerKey): GameCommand[] {
+  if (state.status !== "playing" || state.phase === "finished") return [];
+  if (state.pendingChoice) {
+    if (state.pendingChoice.player !== actor) return [];
+    return [{
+      type: "resolveChoice",
+      choiceId: state.pendingChoice.id,
+      cardUids: [],
+      min: state.pendingChoice.min,
+      max: state.pendingChoice.max,
+      candidateUids: [...state.pendingChoice.candidateUids],
+    }];
+  }
+  if (state.activePlayer !== actor) return [];
+
+  const commands: GameCommand[] = [];
+  if (state.phase === "defense") {
+    commands.push(
+      { type: "chooseDefense", route: "receive" },
+      { type: "chooseDefense", route: "block" },
+      { type: "lost", reason: "ไม่สามารถเลือกแนวรับที่เล่นต่อได้" },
+    );
+    return commands;
+  }
+  if (state.phase === "draw") {
+    commands.push({ type: "pass" });
+  }
+  for (const card of state.players[actor].hand) {
+    const modes = getCardPlayModes(state, actor, card);
+    if (modes.length > 0) commands.push({ type: "playCard", uid: card.uid, modes });
+  }
+  if (state.phase === "draw") return commands;
+  if (state.phase === "block" && state.court.blockers.length > 0) {
+    commands.push({ type: "finishBlock" });
+  }
+  commands.push({ type: "lost", reason: "ไม่มี Character ที่ใช้ในจังหวะบังคับ" });
+  return commands;
+}
+
+export function applyCommand(
+  state: MatchState,
+  actor: PlayerKey,
+  command: GameCommand,
+): MatchState {
+  switch (command.type) {
+    case "playCard":
+      return playCard(state, actor, command.uid, command.mode);
+    case "chooseDefense":
+      return chooseDefense(state, actor, command.route);
+    case "finishBlock":
+      return finishBlock(state, actor);
+    case "pass":
+      return passAction(state, actor);
+    case "lost":
+      return declareLost(state, actor, command.reason);
+    case "resolveChoice":
+      return resolveChoice(state, actor, command.choiceId, command.cardUids);
+  }
+}
+
+export function playCard(
+  state: MatchState,
+  actor: PlayerKey,
+  uid: string,
+  requestedMode?: CardPlayMode,
+): MatchState {
   const card = state.players[actor]?.hand.find((candidate) => candidate.uid === uid);
   if (!card) throw new GameRuleError("ไม่พบการ์ดใบนี้ในมือผู้เล่น");
-  if (!legalCard(state, actor, card)) {
-    throw new GameRuleError("ไม่สามารถเล่นการ์ดใบนี้ในจังหวะปัจจุบันได้");
+  const modes = getCardPlayModes(state, actor, card);
+  const mode = requestedMode ?? (modes.includes("action") ? "action" : modes[0]);
+  if (!mode || !modes.includes(mode)) {
+    throw new GameRuleError("การ์ดใบนี้ใช้ไม่ได้ในจังหวะปัจจุบัน");
   }
 
   const draft = cloneMatch(state);
-  const draftPlayer = draft.players[actor];
-  const handIndex = draftPlayer.hand.findIndex((candidate) => candidate.uid === uid);
-  const [playedCard] = draftPlayer.hand.splice(handIndex, 1);
+  const playedCard = removeCardFromHand(draft, actor, uid);
   const definition = CARD_DEFINITIONS[playedCard.cardId];
   draft.turn += 1;
-
-  if (definition.type === "tactic") {
-    applyTactic(draft, actor, playedCard, definition);
+  if (mode === "event") {
+    playIntoEventArea(draft, actor, playedCard, definition);
     return draft;
   }
-
-  const phase = draft.phase;
-  if (phase === "finished") throw new GameRuleError("การแข่งขันจบแล้ว");
-  const power = calculatePower(draft, actor, definition, phase);
-  draft.court[phase] = { player: actor, card: playedCard, power };
-  draft.bonuses[actor][phase] = 0;
-  pushEvent(draft, {
-    type: "card-played",
-    message: `${draft.players[actor].name} เล่น ${definition.name} ในจังหวะ ${phase}`,
-    actor,
-    cardId: definition.id,
-    value: power,
-  });
-
-  drawCards(draft, actor, 1);
-  applyImmediatePlayerAbility(draft, actor, definition, phase);
-
-  switch (phase) {
-    case "serve":
-      draft.pending.servePower = power;
-      draft.phase = "receive";
-      draft.activePlayer = otherPlayer(actor);
-      break;
-    case "receive":
-      if (power < draft.pending.servePower) {
-        scorePoint(draft, draft.server, `รับบอลไม่สำเร็จ (${power} < ${draft.pending.servePower})`);
-      } else {
-        draft.phase = "set";
-        draft.activePlayer = actor;
-      }
-      break;
-    case "set":
-      draft.pending.setPower = power;
-      draft.phase = "attack";
-      draft.activePlayer = actor;
-      break;
-    case "attack":
-      draft.pending.attackPower = power;
-      draft.phase = "block";
-      draft.activePlayer = otherPlayer(actor);
-      break;
-    case "block": {
-      const attacker = draft.court.attack?.player ?? otherPlayer(actor);
-      const winner = power >= draft.pending.attackPower ? actor : attacker;
-      const reason =
-        winner === actor
-          ? `บล็อกสำเร็จ (${power} ≥ ${draft.pending.attackPower})`
-          : `การโจมตีผ่านบล็อก (${draft.pending.attackPower} > ${power})`;
-      scorePoint(draft, winner, reason);
-      break;
-    }
+  if (!isActionPhase(draft.phase)) {
+    throw new GameRuleError("จังหวะนี้ต้องเลือกแนวรับก่อนเล่น Character");
   }
-
+  playCharacterAction(draft, actor, playedCard, definition, draft.phase);
   return draft;
 }
 
+export function chooseDefense(
+  state: MatchState,
+  actor: PlayerKey,
+  route: DefenseRoute,
+): MatchState {
+  assertTurn(state, actor);
+  if (state.pendingChoice) throw new GameRuleError("ต้องแก้ตัวเลือกที่ค้างอยู่ก่อน");
+  if (state.phase !== "defense") throw new GameRuleError("ขณะนี้ไม่ใช่จังหวะเลือกแนวรับ");
+  if (route !== "receive" && route !== "block") {
+    throw new GameRuleError("แนวรับต้องเป็น Receive หรือ Block");
+  }
+  const draft = cloneMatch(state);
+  draft.pending.defenseRoute = route;
+  draft.phase = route === "receive" ? "draw" : "block";
+  if (route === "receive") {
+    drawCards(draft, actor, 1);
+  } else {
+    discardCurrentBlockers(draft);
+    draft.pending.blockPower = 0;
+  }
+  pushEvent(draft, {
+    type: "defense-chosen",
+    message: `${draft.players[actor].name} เลือกแนวรับ ${route.toUpperCase()}`,
+    actor,
+  });
+  return draft;
+}
+
+export function finishBlock(state: MatchState, actor: PlayerKey): MatchState {
+  assertTurn(state, actor);
+  if (state.pendingChoice) throw new GameRuleError("ต้องแก้ตัวเลือกที่ค้างอยู่ก่อน");
+  if (state.phase !== "block") throw new GameRuleError("ขณะนี้ไม่ใช่จังหวะรวม Block");
+  const draft = cloneMatch(state);
+  const offense = draft.pending.offensePlayer ?? otherPlayer(actor);
+  const blockPower = draft.pending.blockPower;
+  const offensePower = draft.pending.offensePower;
+  if (draft.court.blockers.length === 0) {
+    throw new GameRuleError("ต้องลง Character ในพื้นที่ Block อย่างน้อย 1 ใบ");
+  }
+  if (blockPower >= offensePower) {
+    const counterOffense = Math.max(0, draft.pending.counterOffenseBonus);
+    discardCurrentBlockers(draft);
+    draft.pending.offensePower = counterOffense;
+    draft.pending.blockPower = 0;
+    draft.pending.counterOffenseBonus = 0;
+    draft.pending.offensePlayer = actor;
+    draft.pending.defenseRoute = null;
+    draft.phase = "defense";
+    draft.activePlayer = offense;
+    pushEvent(draft, {
+      type: "card-played",
+      message: `${draft.players[actor].name} Block สำเร็จ (${blockPower} >= ${offensePower}) และเปลี่ยนเป็นฝ่ายบุกด้วยพลัง ${counterOffense}`,
+      actor,
+      value: counterOffense,
+    });
+    return draft;
+  }
+  resolveSetLoss(
+    draft,
+    actor,
+    offense,
+    `Block ไม่สำเร็จ (${blockPower} < ${offensePower})`,
+  );
+  return draft;
+}
+
+/** Pass commits Block, or records Lost when no required Character is legal. */
+export function passAction(state: MatchState, actor: PlayerKey): MatchState {
+  assertTurn(state, actor);
+  if (state.phase === "draw") {
+    const draft = cloneMatch(state);
+    draft.phase = "receive";
+    return draft;
+  }
+  if (state.phase === "block") {
+    if (state.court.blockers.length === 0) {
+      return declareLost(state, actor, "ไม่ได้ลง Character ในพื้นที่ Block");
+    }
+    return finishBlock(state, actor);
+  }
+  if (state.phase === "defense") {
+    return declareLost(state, actor, "ผ่านโดยไม่เลือกแนวรับ");
+  }
+  if (hasLegalCharacterAction(state, actor)) {
+    throw new GameRuleError("ยังมี Character ที่ใช้ในจังหวะนี้ได้ จึงยังผ่านไม่ได้");
+  }
+  return declareLost(state, actor, "ไม่มี Character ที่ใช้ในจังหวะบังคับ");
+}
+
+/** Explicit Lost action; also permits conceding the current set. */
+export function declareLost(
+  state: MatchState,
+  actor: PlayerKey,
+  reason = "ไม่สามารถเล่น Character ที่จังหวะนี้ต้องการได้",
+): MatchState {
+  assertTurn(state, actor);
+  if (state.pendingChoice) throw new GameRuleError("ต้องแก้ตัวเลือกที่ค้างอยู่ก่อน");
+  const draft = cloneMatch(state);
+  resolveSetLoss(draft, actor, otherPlayer(actor), reason);
+  return draft;
+}
+
+export function resolveChoice(
+  state: MatchState,
+  actor: PlayerKey,
+  choiceId: string,
+  selectedUids: readonly string[],
+): MatchState {
+  const choice = state.pendingChoice;
+  if (!choice || choice.id !== choiceId) throw new GameRuleError("ไม่พบตัวเลือกที่ต้องแก้");
+  if (choice.player !== actor) throw new GameRuleError("ตัวเลือกนี้เป็นของผู้เล่นอีกฝ่าย");
+  const unique = [...new Set(selectedUids)];
+  if (unique.length < choice.min || unique.length > choice.max) {
+    throw new GameRuleError(`ต้องเลือกการ์ด ${choice.min}-${choice.max} ใบ`);
+  }
+  if (unique.some((uid) => !choice.candidateUids.includes(uid))) {
+    throw new GameRuleError("มีการ์ดที่ไม่อยู่ในตัวเลือกที่อนุญาต");
+  }
+
+  const draft = cloneMatch(state);
+  const pending = draft.pendingChoice!;
+  if (pending.kind === "discard") {
+    for (const uid of unique) moveCardByUid(draft.players[actor], "hand", "discard", uid);
+  } else {
+    for (const uid of unique) moveCardByUid(draft.players[actor], "discard", "hand", uid);
+  }
+  draft.pendingChoice = null;
+  draft.activePlayer = pending.resumePlayer;
+  pushEvent(draft, {
+    type: "choice",
+    message: `${draft.players[actor].name} แก้ตัวเลือกจากเอฟเฟกต์แล้ว`,
+    actor,
+    cardId: pending.sourceCardId,
+    value: unique.length,
+  });
+  applyEffectQueue(
+    draft,
+    pending.resumePlayer,
+    pending.remainingEffects,
+    pending.sourceCardId,
+    true,
+  );
+  return draft;
+}
+
+/** Public reducer hook for reusable, data-driven Event effects. */
+export function applyEffectSpec(
+  state: MatchState,
+  actor: PlayerKey,
+  effectSpec: EffectSpec | EffectSpec[],
+  sourceCardId = "system-effect",
+): MatchState {
+  if (state.status !== "playing") throw new GameRuleError("การแข่งขันจบแล้ว");
+  const draft = cloneMatch(state);
+  applyEffectQueue(draft, actor, flattenEffects(asEffectArray(effectSpec)), sourceCardId, true);
+  return draft;
+}
+
+export function chooseAiCommand(
+  state: MatchState,
+  actor: PlayerKey,
+  difficulty: AiDifficulty,
+): GameCommand | null {
+  const commands = getLegalCommands(state, actor);
+  if (commands.length === 0) return null;
+  if (state.pendingChoice) {
+    const command = commands[0];
+    if (command?.type !== "resolveChoice") return null;
+    const count = command.min ?? 0;
+    return { ...command, cardUids: (command.candidateUids ?? []).slice(0, count) };
+  }
+  if (state.phase === "defense") return chooseAiDefense(state, actor, difficulty);
+  if (
+    state.phase === "block" &&
+    state.court.blockers.length > 0 &&
+    state.pending.blockPower >= state.pending.offensePower
+  ) {
+    return { type: "finishBlock" };
+  }
+
+  const cardCommands = commands.filter(
+    (command): command is Extract<GameCommand, { type: "playCard" }> =>
+      command.type === "playCard",
+  );
+  const actionCommands = cardCommands.filter((command) => command.modes?.includes("action"));
+  const modeledEvents = cardCommands.filter((command) => {
+    if (!command.modes?.includes("event")) return false;
+    const card = state.players[actor].hand.find((candidate) => candidate.uid === command.uid);
+    return Boolean(card && CARD_DEFINITIONS[card.cardId]?.effectSpec);
+  });
+
+  if (actionCommands.length > 0) {
+    if (difficulty === "rookie") {
+      return actionCommands[stableChoiceIndex(state, actor, actionCommands.length)] ?? null;
+    }
+    const action = isActionPhase(state.phase) ? state.phase : "receive";
+    return [...actionCommands].sort((left, right) =>
+      commandPower(state, actor, right, action) - commandPower(state, actor, left, action) ||
+      left.uid.localeCompare(right.uid)
+    )[0] ?? null;
+  }
+  if (modeledEvents.length > 0) return modeledEvents[0] ?? null;
+  if (state.phase === "draw") return { type: "pass" };
+  if (state.phase === "block" && state.court.blockers.length > 0) {
+    return { type: "finishBlock" };
+  }
+  return commands.find((command) => command.type === "lost") ?? null;
+}
+
+/** Compatibility helper. New clients must execute chooseAiCommand/applyCommand. */
 export function chooseAiAction(
   state: MatchState,
   actor: PlayerKey,
   difficulty: AiDifficulty,
 ): string | null {
-  if (state.status !== "playing" || state.activePlayer !== actor || state.phase === "finished") {
-    return null;
-  }
-
-  const legal = state.players[actor].hand.filter((card) => legalCard(state, actor, card));
-  if (legal.length === 0) return null;
-
-  const ordered = [...legal].sort((a, b) => a.uid.localeCompare(b.uid));
-  if (difficulty === "rookie") {
-    const index = stableChoiceIndex(state, actor, ordered.length);
-    return ordered[index]?.uid ?? null;
-  }
-
-  const playerCards = ordered.filter(
-    (card) => CARD_DEFINITIONS[card.cardId]?.type === "player",
-  );
-  const tacticCards = ordered.filter(
-    (card) => CARD_DEFINITIONS[card.cardId]?.type === "tactic",
-  );
-  const tactic = bestTacticForAi(state, actor, tacticCards, playerCards.length, difficulty);
-  if (tactic) return tactic.uid;
-  if (playerCards.length === 0) return ordered[0]?.uid ?? null;
-
-  const scored = playerCards.map((card) => ({
-    card,
-    power: previewPower(state, actor, CARD_DEFINITIONS[card.cardId]),
-  }));
-
-  if (difficulty === "champion" && (state.phase === "receive" || state.phase === "block")) {
-    const threshold =
-      state.phase === "receive" ? state.pending.servePower : state.pending.attackPower;
-    const sufficient = scored
-      .filter((entry) => entry.power >= threshold)
-      .sort((a, b) => a.power - b.power || a.card.uid.localeCompare(b.card.uid));
-    if (sufficient.length > 0) return sufficient[0].card.uid;
-  }
-
-  scored.sort((a, b) => b.power - a.power || a.card.uid.localeCompare(b.card.uid));
-  return scored[0]?.card.uid ?? null;
+  const command = chooseAiCommand(state, actor, difficulty);
+  return command?.type === "playCard" ? command.uid : null;
 }
 
-/**
- * Produces a wire-safe MatchState-shaped snapshot. The viewer sees their hand,
- * the opponent hand is empty with hiddenHandCount set, and both deck orders are hidden.
- */
+/** Hands/decks and both face-down Set Card identities remain hidden. */
 export function sanitizeMatchForPlayer(state: MatchState, actor: PlayerKey): MatchState {
   if (actor !== "p1" && actor !== "p2") throw new GameRuleError("ผู้เล่นไม่ถูกต้อง");
   const sanitized = cloneMatch(state);
-
   for (const key of ["p1", "p2"] as const) {
     const source = state.players[key];
     const target = sanitized.players[key];
     target.deck = [];
     target.hiddenDeckCount = source.deck.length;
+    target.setCards = [];
+    target.hiddenSetCardCount = source.setCards.length;
     if (key === actor) {
       target.hiddenHandCount = 0;
     } else {
@@ -481,24 +796,19 @@ export function sanitizeMatchForPlayer(state: MatchState, actor: PlayerKey): Mat
       target.hiddenHandCount = source.hand.length;
     }
   }
-
+  if (sanitized.pendingChoice && sanitized.pendingChoice.player !== actor) {
+    sanitized.pendingChoice.candidateUids = [];
+    sanitized.pendingChoice.remainingEffects = [];
+  }
   sanitized.rngState = 0;
   return sanitized;
-}
-
-function validateDeck(player: PlayerKey, ids: readonly string[]): void {
-  if (ids.length !== MATCH_RULES.deckSize) {
-    throw new GameRuleError(`เด็ค ${player} ต้องมี ${MATCH_RULES.deckSize} ใบ`);
-  }
-  for (const id of ids) {
-    if (!CARD_DEFINITIONS[id]) throw new GameRuleError(`ไม่พบข้อมูลการ์ด ${id}`);
-  }
 }
 
 function instantiateDeck(owner: PlayerKey, ids: readonly string[]): CardInstance[] {
   return ids.map((cardId, index) => ({
     uid: `${owner}-${index + 1}-${cardId}`,
     cardId,
+    cardNo: getCardRulesIdentity(cardId),
     owner,
   }));
 }
@@ -510,281 +820,537 @@ function createPlayer(key: PlayerKey, name: string, deck: CardInstance[]): Playe
     deck,
     hand: [],
     discard: [],
+    eventArea: [],
+    setCards: [],
     score: 0,
     setsWon: 0,
+    lostSets: 0,
     hiddenHandCount: 0,
     hiddenDeckCount: 0,
+    hiddenSetCardCount: 0,
   };
 }
 
-function otherPlayer(player: PlayerKey): PlayerKey {
-  return player === "p1" ? "p2" : "p1";
-}
-
-function statForPhase(definition: CardDefinition, phase: PlayablePhase): number {
-  if (!definition.stats) return 0;
-  return definition.stats[phase];
-}
-
-function isBehind(state: MatchState, actor: PlayerKey): boolean {
-  return state.players[actor].score < state.players[otherPlayer(actor)].score;
-}
-
-function cardAbilityPowerBonus(
-  state: MatchState,
-  actor: PlayerKey,
-  cardId: string,
-  phase: PlayablePhase,
-): number {
-  let bonus = POWER_BONUS_BY_CARD[cardId]?.[phase] ?? 0;
-  if (phase === "attack" && isBehind(state, actor)) {
-    bonus += CONDITIONAL_ATTACK_BONUS[cardId] ?? 0;
-  }
-  return bonus;
-}
-
-function calculatePower(
-  state: MatchState,
-  actor: PlayerKey,
-  definition: CardDefinition,
-  phase: PlayablePhase,
-): number {
-  const setContribution = phase === "attack" ? state.pending.setPower : 0;
-  return Math.max(
-    0,
-    statForPhase(definition, phase) +
-      setContribution +
-      state.bonuses[actor][phase] +
-      cardAbilityPowerBonus(state, actor, definition.id, phase),
-  );
-}
-
-function previewPower(
-  state: MatchState,
-  actor: PlayerKey,
-  definition: CardDefinition,
-): number {
-  if (state.phase === "finished" || definition.type !== "player") return 0;
-  return calculatePower(state, actor, definition, state.phase);
-}
-
-function applyImmediatePlayerAbility(
-  state: MatchState,
-  actor: PlayerKey,
-  definition: CardDefinition,
-  phase: PlayablePhase,
-): void {
-  const cardId = definition.id;
-  let shouldDraw = DRAW_ON_ANY_PLAY.has(cardId);
-  shouldDraw ||= cardId === "kara_02" && phase === "set";
-  shouldDraw ||= cardId === "kara_09" && phase === "receive";
-  shouldDraw ||= cardId === "riva_01" && phase === "set";
-  shouldDraw ||= cardId === "riva_06" && isBehind(state, actor);
-
-  if (shouldDraw) {
-    const drawn = drawCards(state, actor, 1);
-    if (drawn > 0) {
-      pushEvent(state, {
-        type: "draw",
-        message: `${state.players[actor].name} จั่วการ์ดจากเอฟเฟกต์ 1 ใบ`,
-        actor,
-        cardId,
-        value: drawn,
-      });
-    }
-  }
-
-  if (RETURN_DISCARD_ON_PLAY.has(cardId)) {
-    const returned = state.players[actor].discard.pop();
-    if (returned) {
-      state.players[actor].hand.push(returned);
-      pushEvent(state, {
-        type: "draw",
-        message: `${state.players[actor].name} นำการ์ดจากกองทิ้งกลับขึ้นมือ`,
-        actor,
-        cardId: returned.cardId,
-      });
-    }
+function reserveFaceDownSetCards(state: MatchState, actor: PlayerKey): void {
+  const player = state.players[actor];
+  for (let count = 0; count < state.rules.faceDownSetCards; count += 1) {
+    const card = player.deck.pop();
+    if (!card) throw new GameRuleError("เด็คมีการ์ดไม่พอสำหรับวาง Set Card");
+    player.setCards.push(card);
   }
 }
 
-function applyTactic(
+function playIntoEventArea(
   state: MatchState,
   actor: PlayerKey,
   card: CardInstance,
   definition: CardDefinition,
 ): void {
-  const rule = TACTIC_RULES[definition.id];
-  if (!rule || state.phase === "finished") {
-    throw new GameRuleError("ไม่พบเอฟเฟกต์ของการ์ดกลยุทธ์");
-  }
-
-  if (rule.kind === "bonus") {
-    const target = rule.target === "current" ? state.phase : rule.target;
-    state.bonuses[actor][target] += rule.amount;
-  } else if (rule.kind === "draw") {
-    const drawn = drawCards(state, actor, rule.amount);
-    for (let index = 0; index < rule.discard; index += 1) {
-      discardWeakestCard(state, actor);
-    }
-    if (drawn > 0) {
-      pushEvent(state, {
-        type: "draw",
-        message: `${state.players[actor].name} จั่วการ์ด ${drawn} ใบ`,
-        actor,
-        value: drawn,
-      });
-    }
-  } else {
-    randomDiscardFromOpponent(state, actor);
-  }
-
-  state.players[actor].discard.push(card);
+  state.players[actor].eventArea.push(card);
   pushEvent(state, {
-    type: "tactic",
-    message: `${state.players[actor].name} ใช้กลยุทธ์ ${definition.name}`,
+    type: "event",
+    message: `${state.players[actor].name} ใช้ ${definition.name} ใน Event Area`,
     actor,
     cardId: definition.id,
+    cardNo: rulesIdentity(definition),
   });
-}
-
-function discardWeakestCard(state: MatchState, actor: PlayerKey): void {
-  const hand = state.players[actor].hand;
-  if (hand.length === 0) return;
-  let weakestIndex = 0;
-  let weakestValue = cardValue(hand[0]);
-  for (let index = 1; index < hand.length; index += 1) {
-    const value = cardValue(hand[index]);
-    if (value < weakestValue) {
-      weakestIndex = index;
-      weakestValue = value;
-    }
-  }
-  const [discarded] = hand.splice(weakestIndex, 1);
-  state.players[actor].discard.push(discarded);
-  pushEvent(state, {
-    type: "discard",
-    message: `${state.players[actor].name} ทิ้งการ์ด 1 ใบ`,
-    actor,
-    cardId: discarded.cardId,
-  });
-}
-
-function randomDiscardFromOpponent(state: MatchState, actor: PlayerKey): void {
-  const opponent = otherPlayer(actor);
-  const hand = state.players[opponent].hand;
-  if (hand.length === 0) return;
-  const index = randomIndex(state, hand.length);
-  const [discarded] = hand.splice(index, 1);
-  state.players[opponent].discard.push(discarded);
-  pushEvent(state, {
-    type: "discard",
-    message: `${state.players[opponent].name} ถูกสุ่มทิ้งการ์ด 1 ใบ`,
-    actor,
-    cardId: discarded.cardId,
-  });
-}
-
-function cardValue(card: CardInstance): number {
-  const definition = CARD_DEFINITIONS[card.cardId];
-  if (!definition?.stats) return 0;
-  const { serve, receive, set, attack, block } = definition.stats;
-  return serve + receive + set + attack + block;
-}
-
-function scorePoint(state: MatchState, winner: PlayerKey, reason: string): void {
-  const attack = state.court.attack;
-  if (attack?.player === winner && attack.card.cardId === "kara_00") {
-    const drawn = drawCards(state, winner, 1);
-    if (drawn > 0) {
-      pushEvent(state, {
-        type: "draw",
-        message: `${state.players[winner].name} จั่ว 1 ใบจากการโจมตีที่ชนะ`,
-        actor: winner,
-        cardId: attack.card.cardId,
-      });
-    }
-  }
-
-  moveCourtToDiscard(state);
-  state.players[winner].score += 1;
-  state.lastPointWinner = winner;
-  pushEvent(state, {
-    type: "point",
-    message: `${state.players[winner].name} ได้แต้ม: ${reason}`,
-    winner,
-    actor: winner,
-    value: state.players[winner].score,
-  });
-
-  const loser = otherPlayer(winner);
-  if (isSetWinner(state.players[winner].score, state.players[loser].score)) {
-    state.setHistory.push({
-      setNumber: state.setNumber,
-      winner,
-      p1Score: state.players.p1.score,
-      p2Score: state.players.p2.score,
-    });
-    state.players[winner].setsWon += 1;
+  if (!definition.effectSpec) {
     pushEvent(state, {
-      type: "set",
-      message: `${state.players[winner].name} ชนะเซต ${state.setNumber}`,
-      winner,
-      actor: winner,
-      value: state.players[winner].setsWon,
+      type: "event-unmodeled",
+      message: `${definition.name} ยังไม่มี effectSpec จึงแก้ผลแบบปลอดภัยโดยไม่เปลี่ยนสถานะ`,
+      actor,
+      cardId: definition.id,
+      cardNo: rulesIdentity(definition),
     });
+    return;
+  }
+  const specs = selectTriggeredEffects(definition.effectSpec, "onPlay", false);
+  applyEffectQueue(state, actor, flattenEffects(specs), definition.id, true);
+}
 
-    if (state.players[winner].setsWon >= state.rules.setsToWinMatch) {
-      resetRallyValues(state);
-      state.status = "finished";
-      state.phase = "finished";
-      state.activePlayer = winner;
-      state.winner = winner;
-      pushEvent(state, {
-        type: "match-end",
-        message: `${state.players[winner].name} ชนะการแข่งขัน`,
-        winner,
-        actor: winner,
-      });
-      return;
-    }
-
-    state.players.p1.score = 0;
-    state.players.p2.score = 0;
-    state.setNumber += 1;
+function playCharacterAction(
+  state: MatchState,
+  actor: PlayerKey,
+  card: CardInstance,
+  definition: CardDefinition,
+  action: CharacterAction,
+): void {
+  const stat = getCharacterStat(definition, action);
+  if (stat === null) throw new GameRuleError("Character ใบนี้เป็นขีดและใช้ในจังหวะนี้ไม่ได้");
+  const power = Math.max(0, stat + state.bonuses[actor][action]);
+  state.bonuses[actor][action] = 0;
+  const play: CourtPlay = { player: actor, card, action, power };
+  if (action === "block") {
+    state.court.blockers.push(play);
+    state.court.block = play;
+    state.pending.blockPower += power;
+  } else {
+    state.court[action] = play;
+    if (action === "toss") state.court.set = play;
   }
 
+  const triggered = selectTriggeredEffects(definition.effectSpec, `onUseAs:${action}`, true);
+  if (triggered.length > 0) {
+    applyEffectQueue(state, actor, flattenEffects(triggered), definition.id, false);
+  }
+  const finalPower = action === "block"
+    ? state.court.blockers[state.court.blockers.length - 1]?.power ?? power
+    : state.court[action]?.power ?? power;
+  pushEvent(state, {
+    type: "card-played",
+    message: `${state.players[actor].name} ใช้ ${definition.name} เป็น ${action.toUpperCase()} (${finalPower})`,
+    actor,
+    cardId: definition.id,
+    cardNo: rulesIdentity(definition),
+    value: finalPower,
+  });
+
+  switch (action) {
+    case "serve":
+      state.pending.servePower = finalPower;
+      state.pending.offensePower = finalPower;
+      state.pending.counterOffenseBonus = 0;
+      state.pending.offensePlayer = actor;
+      state.pending.defenseRoute = null;
+      state.phase = "defense";
+      state.activePlayer = otherPlayer(actor);
+      break;
+    case "receive":
+      if (finalPower < state.pending.offensePower) {
+        resolveSetLoss(
+          state,
+          actor,
+          state.pending.offensePlayer ?? otherPlayer(actor),
+          `Receive ไม่สำเร็จ (${finalPower} < ${state.pending.offensePower})`,
+        );
+      } else {
+        state.phase = "toss";
+        state.activePlayer = actor;
+      }
+      break;
+    case "toss":
+      state.pending.tossPower = finalPower;
+      state.pending.setPower = finalPower;
+      state.phase = "attack";
+      state.activePlayer = actor;
+      break;
+    case "attack":
+      state.pending.attackPower = finalPower;
+      state.pending.offensePower = state.pending.tossPower + finalPower;
+      state.pending.counterOffenseBonus = 0;
+      state.pending.offensePlayer = actor;
+      state.pending.defenseRoute = null;
+      state.phase = "defense";
+      state.activePlayer = otherPlayer(actor);
+      break;
+    case "block":
+      state.phase = "block";
+      state.activePlayer = actor;
+      break;
+  }
+}
+
+function resolveSetLoss(
+  state: MatchState,
+  loser: PlayerKey,
+  winner: PlayerKey,
+  reason: string,
+): void {
+  moveSetCardsToDiscard(state);
+  state.players[loser].lostSets += 1;
+  state.players[winner].setsWon += 1;
+  state.players[winner].score = state.players[winner].setsWon;
+  state.lastPointWinner = winner;
+  state.lastSetLoser = loser;
+  state.setHistory.push({
+    setNumber: state.setNumber,
+    winner,
+    loser,
+    reason,
+    p1Score: state.players.p1.setsWon,
+    p2Score: state.players.p2.setsWon,
+  });
+  pushEvent(state, {
+    type: "set-lost",
+    message: `${state.players[loser].name} Lost: ${reason}`,
+    actor: loser,
+    loser,
+    winner,
+    value: state.players[loser].lostSets,
+  });
+
+  if (state.players[loser].lostSets >= state.rules.lossesToLoseMatch) {
+    resetSetState(state);
+    state.status = "finished";
+    state.phase = "finished";
+    state.activePlayer = winner;
+    state.winner = winner;
+    pushEvent(state, {
+      type: "match-end",
+      message: `${state.players[winner].name} ชนะ หลังคู่แข่ง Lost ครั้งที่ 3`,
+      actor: winner,
+      winner,
+      loser,
+    });
+    return;
+  }
+
+  resetSetState(state);
+  drawToHandSize(state, "p1", state.rules.startingHandSize);
+  drawToHandSize(state, "p2", state.rules.startingHandSize);
+  const recovered = state.players[loser].setCards.pop();
+  if (recovered) state.players[loser].hand.push(recovered);
   state.server = winner;
   state.activePlayer = winner;
   state.phase = "serve";
+  state.setNumber += 1;
   state.rally += 1;
-  resetRallyValues(state);
-  drawToStartingHand(state, "p1");
-  drawToStartingHand(state, "p2");
+  pushEvent(state, {
+    type: "set",
+    message: `${state.players[winner].name} ชนะเซตและเป็นฝ่ายเสิร์ฟ`,
+    actor: winner,
+    winner,
+    loser,
+    value: state.players[winner].setsWon,
+  });
 }
 
-function isSetWinner(score: number, opponentScore: number): boolean {
-  return (
-    score >= MATCH_RULES.pointsToWinSet && score - opponentScore >= MATCH_RULES.winBy
-  );
-}
-
-function moveCourtToDiscard(state: MatchState): void {
-  for (const phase of PHASES) {
-    const play = state.court[phase];
-    if (play) state.players[play.player].discard.push(play.card);
-  }
-}
-
-function resetRallyValues(state: MatchState): void {
+function resetSetState(state: MatchState): void {
   state.court = emptyCourt();
   state.pending = emptyPending();
+  state.pendingChoice = null;
   state.bonuses = { p1: emptyBonuses(), p2: emptyBonuses() };
 }
 
-function drawToStartingHand(state: MatchState, actor: PlayerKey): void {
-  const missing = Math.max(0, state.rules.startingHandSize - state.players[actor].hand.length);
-  drawCards(state, actor, missing);
+function discardCurrentBlockers(state: MatchState): void {
+  for (const play of state.court.blockers) {
+    state.players[play.player].discard.push(play.card);
+  }
+  state.court.blockers = [];
+  state.court.block = null;
+  state.pending.blockPower = 0;
+}
+
+function moveSetCardsToDiscard(state: MatchState): void {
+  const seen = new Set<string>();
+  const plays: Array<CourtPlay | null> = [
+    state.court.serve,
+    state.court.receive,
+    state.court.toss,
+    state.court.attack,
+    ...state.court.blockers,
+  ];
+  for (const play of plays) {
+    if (!play || seen.has(play.card.uid)) continue;
+    seen.add(play.card.uid);
+    state.players[play.player].discard.push(play.card);
+  }
+  for (const key of ["p1", "p2"] as const) {
+    state.players[key].discard.push(...state.players[key].eventArea);
+    state.players[key].eventArea = [];
+  }
+}
+
+function applyEffectQueue(
+  state: MatchState,
+  actor: PlayerKey,
+  initialQueue: EffectSpec[],
+  sourceCardId: string,
+  allowChoice: boolean,
+): void {
+  const queue = [...initialQueue];
+  while (queue.length > 0 && !state.pendingChoice) {
+    const effect = queue.shift()!;
+    if (!conditionAllows(state, actor, effect.condition)) continue;
+    const op = normalizeToken(String(effect.op ?? effect.kind ?? ""));
+    if (!op && effect.effects) {
+      queue.unshift(...flattenEffects(effect.effects));
+      continue;
+    }
+    const target = effectTarget(actor, effect.target);
+    const count = positiveInteger(effect.count ?? effect.amount, 1);
+    if (op === "draw" || op === "drawcards") {
+      const drawn = drawCards(state, target, count);
+      pushEvent(state, {
+        type: "draw",
+        message: `${state.players[target].name} จั่ว ${drawn} ใบ`,
+        actor: target,
+        cardId: sourceCardId,
+        value: drawn,
+      });
+      continue;
+    }
+    if (op === "modifypower" || op === "addpower" || op === "bonus") {
+      const amount = finiteNumber(effect.amount, 0);
+      const statToken = normalizeToken(String(effect.stat ?? "current"));
+      if (["counteroffense", "offenseafterblock", "blockcounter"].includes(statToken)) {
+        state.pending.counterOffenseBonus += amount;
+        continue;
+      }
+      const action = normalizeAction(effect.stat, state.phase);
+      if (!action || amount === 0) {
+        logUnmodeledEffect(state, actor, sourceCardId, effect);
+        continue;
+      }
+      addPowerModifier(state, target, action, amount);
+      continue;
+    }
+    if (op === "discard" || op === "discardcards") {
+      const hand = state.players[target].hand;
+      if (hand.length === 0) continue;
+      const amount = Math.min(count, hand.length);
+      const mode = normalizeToken(String(effect.mode ?? "choose"));
+      if (mode === "random") {
+        for (let index = 0; index < amount; index += 1) {
+          moveCardAt(
+            state.players[target],
+            "hand",
+            "discard",
+            randomIndex(state, state.players[target].hand.length),
+          );
+        }
+      } else if (!allowChoice) {
+        logUnmodeledEffect(state, actor, sourceCardId, effect);
+      } else {
+        createPendingChoice(state, target, actor, "discard", sourceCardId, amount, queue);
+      }
+      continue;
+    }
+    if (
+      op === "recover" ||
+      op === "recoverfromdiscard" ||
+      op === "returnfromdiscard" ||
+      (op === "movecard" && effect.from === "discard" && effect.to === "hand")
+    ) {
+      const discard = state.players[target].discard;
+      if (discard.length === 0) continue;
+      const amount = Math.min(count, discard.length);
+      const mode = normalizeToken(String(effect.mode ?? "choose"));
+      if (mode === "top") {
+        for (let index = 0; index < amount; index += 1) {
+          moveCardAt(state.players[target], "discard", "hand", discard.length - 1);
+        }
+      } else if (!allowChoice) {
+        logUnmodeledEffect(state, actor, sourceCardId, effect);
+      } else {
+        createPendingChoice(state, target, actor, "recover", sourceCardId, amount, queue);
+      }
+      continue;
+    }
+    if (op === "sequence") {
+      queue.unshift(...flattenEffects(effect.effects ?? []));
+      continue;
+    }
+    logUnmodeledEffect(state, actor, sourceCardId, effect);
+  }
+}
+
+function createPendingChoice(
+  state: MatchState,
+  choicePlayer: PlayerKey,
+  resumePlayer: PlayerKey,
+  kind: PendingChoice["kind"],
+  sourceCardId: string,
+  amount: number,
+  remainingEffects: EffectSpec[],
+): void {
+  const zone = kind === "discard"
+    ? state.players[choicePlayer].hand
+    : state.players[choicePlayer].discard;
+  state.pendingChoice = {
+    id: `choice-${state.turn}-${sourceCardId}-${kind}`,
+    player: choicePlayer,
+    resumePlayer,
+    kind,
+    sourceCardId,
+    candidateUids: zone.map((card) => card.uid),
+    min: amount,
+    max: amount,
+    remainingEffects: remainingEffects.map(cloneEffect),
+  };
+  state.activePlayer = choicePlayer;
+}
+
+function addPowerModifier(
+  state: MatchState,
+  target: PlayerKey,
+  action: CharacterAction,
+  amount: number,
+): void {
+  if (state.phase === action) {
+    if (action === "block") {
+      const last = state.court.blockers[state.court.blockers.length - 1];
+      if (last?.player === target) {
+        last.power = Math.max(0, last.power + amount);
+        state.court.block = last;
+        state.pending.blockPower = Math.max(0, state.pending.blockPower + amount);
+        return;
+      }
+    } else {
+      const play = state.court[action];
+      if (play?.player === target) {
+        play.power = Math.max(0, play.power + amount);
+        if (action === "toss") state.court.set = play;
+        return;
+      }
+    }
+  }
+  state.bonuses[target][action] += amount;
+}
+
+function selectTriggeredEffects(
+  input: CardDefinition["effectSpec"],
+  wantedTrigger: string,
+  requireTrigger: boolean,
+): EffectSpec[] {
+  const result: EffectSpec[] = [];
+  for (const effect of asEffectArray(input)) {
+    const triggers = effect.trigger === undefined
+      ? []
+      : Array.isArray(effect.trigger) ? effect.trigger : [effect.trigger];
+    if (triggers.length === 0) {
+      if (!requireTrigger) result.push(effect);
+      continue;
+    }
+    if (triggers.some((trigger) => triggerMatches(trigger, wantedTrigger))) {
+      if (!effect.op && !effect.kind && effect.effects) result.push(...effect.effects);
+      else result.push(effect);
+    }
+  }
+  return result;
+}
+
+function triggerMatches(actual: string, wanted: string): boolean {
+  const left = normalizeToken(actual);
+  const right = normalizeToken(wanted);
+  if (left === right) return true;
+  if (right.startsWith("onuseas")) {
+    const action = right.slice("onuseas".length);
+    return left === action || left === `on${action}` || left === `when${action}`;
+  }
+  return right === "onplay" && (left === "play" || left === "whenplayed");
+}
+
+function flattenEffects(effects: readonly EffectSpec[]): EffectSpec[] {
+  const flat: EffectSpec[] = [];
+  for (const effect of effects) {
+    const op = normalizeToken(String(effect.op ?? effect.kind ?? ""));
+    if (op === "sequence" && effect.effects) flat.push(...flattenEffects(effect.effects));
+    else flat.push(effect);
+  }
+  return flat;
+}
+
+function asEffectArray(
+  input: CardDefinition["effectSpec"] | EffectSpec | EffectSpec[],
+): EffectSpec[] {
+  if (!input) return [];
+  return Array.isArray(input) ? input : [input];
+}
+
+function conditionAllows(state: MatchState, actor: PlayerKey, condition: unknown): boolean {
+  if (condition === undefined || condition === null) return true;
+  if (typeof condition === "string") {
+    const normalized = normalizeToken(condition);
+    if (normalized === "behind" || normalized === "isbehind") {
+      return state.players[actor].setsWon < state.players[otherPlayer(actor)].setsWon;
+    }
+    return false;
+  }
+  if (typeof condition === "object") {
+    const record = condition as Record<string, unknown>;
+    const kind = normalizeToken(String(record.op ?? record.kind ?? ""));
+    if (kind === "behind" || kind === "isbehind" || kind === "scorebehind") {
+      return state.players[actor].setsWon < state.players[otherPlayer(actor)].setsWon;
+    }
+  }
+  return false;
+}
+
+function logUnmodeledEffect(
+  state: MatchState,
+  actor: PlayerKey,
+  sourceCardId: string,
+  effect: EffectSpec,
+): void {
+  const op = String(effect.op ?? effect.kind ?? "unknown");
+  pushEvent(state, {
+    type: "event-unmodeled",
+    message: `เอฟเฟกต์ ${op} ยังไม่รองรับ จึงข้ามอย่างปลอดภัย`,
+    actor,
+    cardId: sourceCardId,
+  });
+}
+
+function timingAllows(definition: CardDefinition, phase: GamePhase): boolean {
+  const timings = definition.timings;
+  if (!timings || timings.length === 0) return getCardKind(definition) === "event";
+  const phaseToken = normalizeToken(phase);
+  return timings.some((timing) => {
+    const token = normalizeToken(timing);
+    return token === "any" || token === "all" || token === "*" ||
+      token === phaseToken || token.includes(phaseToken);
+  });
+}
+
+function hasLegalCharacterAction(state: MatchState, actor: PlayerKey): boolean {
+  if (!isActionPhase(state.phase)) return false;
+  const action = state.phase;
+  return state.players[actor].hand.some((card) => {
+    const definition = CARD_DEFINITIONS[card.cardId];
+    return definition && isCharacterPlayableAs(definition, action);
+  });
+}
+
+function hasNoCharacterStats(definition: CardDefinition): boolean {
+  if (getCardKind(definition) !== "character") return false;
+  return ACTIONS.every((action) => getCharacterStat(definition, action) === null);
+}
+
+function chooseAiDefense(
+  state: MatchState,
+  actor: PlayerKey,
+  difficulty: AiDifficulty,
+): GameCommand {
+  if (difficulty === "rookie") {
+    return {
+      type: "chooseDefense",
+      route: stableChoiceIndex(state, actor, 2) ? "block" : "receive",
+    };
+  }
+  let bestReceive = -Infinity;
+  let totalBlock = 0;
+  for (const card of state.players[actor].hand) {
+    const definition = CARD_DEFINITIONS[card.cardId];
+    if (!definition) continue;
+    const receive = getCharacterStat(definition, "receive");
+    const block = getCharacterStat(definition, "block");
+    if (receive !== null) bestReceive = Math.max(bestReceive, receive);
+    if (block !== null) totalBlock += block;
+  }
+  const target = state.pending.offensePower;
+  if (bestReceive >= target) return { type: "chooseDefense", route: "receive" };
+  if (totalBlock >= target) return { type: "chooseDefense", route: "block" };
+  return {
+    type: "chooseDefense",
+    route: totalBlock > bestReceive ? "block" : "receive",
+  };
+}
+
+function commandPower(
+  state: MatchState,
+  actor: PlayerKey,
+  command: Extract<GameCommand, { type: "playCard" }>,
+  action: CharacterAction,
+): number {
+  const card = state.players[actor].hand.find((candidate) => candidate.uid === command.uid);
+  const definition = card ? CARD_DEFINITIONS[card.cardId] : undefined;
+  const stat = definition ? getCharacterStat(definition, action) : null;
+  return stat === null ? -Infinity : stat + state.bonuses[actor][action];
+}
+
+function drawToHandSize(state: MatchState, actor: PlayerKey, handSize: number): void {
+  drawCards(state, actor, Math.max(0, handSize - state.players[actor].hand.length));
 }
 
 function drawCards(state: MatchState, actor: PlayerKey, amount: number): number {
@@ -814,67 +1380,76 @@ function recycleDiscard(state: MatchState, actor: PlayerKey): void {
   });
 }
 
-function bestTacticForAi(
-  state: MatchState,
-  actor: PlayerKey,
-  tactics: CardInstance[],
-  playablePlayerCount: number,
-  difficulty: Exclude<AiDifficulty, "rookie">,
-): CardInstance | null {
-  const scored = tactics
-    .map((card) => ({ card, score: tacticAiScore(state, actor, card, playablePlayerCount, difficulty) }))
-    .filter((entry) => entry.score > 0)
-    .sort((a, b) => b.score - a.score || a.card.uid.localeCompare(b.card.uid));
-  return scored[0]?.card ?? null;
+function effectTarget(actor: PlayerKey, target: EffectSpec["target"]): PlayerKey {
+  if (target === "opponent") return otherPlayer(actor);
+  if (target === "p1" || target === "p2") return target;
+  return actor;
 }
 
-function tacticAiScore(
-  state: MatchState,
-  actor: PlayerKey,
-  card: CardInstance,
-  playablePlayerCount: number,
-  difficulty: Exclude<AiDifficulty, "rookie">,
-): number {
-  const rule = TACTIC_RULES[card.cardId];
-  if (!rule || state.phase === "finished") return -1;
-  if (rule.kind === "bonus") {
-    const target = rule.target === "current" ? state.phase : rule.target;
-    if (state.bonuses[actor][target] > 0) return -1;
-    if (target === "receive" || target === "block") {
-      const threshold = target === "receive" ? state.pending.servePower : state.pending.attackPower;
-      const currentBest = Math.max(
-        0,
-        ...state.players[actor].hand
-          .filter((candidate) => CARD_DEFINITIONS[candidate.cardId]?.type === "player")
-          .map((candidate) => previewPower(state, actor, CARD_DEFINITIONS[candidate.cardId])),
-      );
-      if (currentBest >= threshold) return -1;
-    }
-    return 100 + rule.amount;
+function normalizeAction(value: unknown, phase: GamePhase): CharacterAction | null {
+  if (value === "current" || value === undefined) return isActionPhase(phase) ? phase : null;
+  const normalized = normalizeToken(String(value));
+  if (normalized === "set") return "toss";
+  return ACTIONS.find((action) => action === normalized) ?? null;
+}
+
+function removeCardFromHand(state: MatchState, actor: PlayerKey, uid: string): CardInstance {
+  const hand = state.players[actor].hand;
+  const index = hand.findIndex((card) => card.uid === uid);
+  if (index < 0) throw new GameRuleError("ไม่พบการ์ดในมือ");
+  return hand.splice(index, 1)[0];
+}
+
+function moveCardAt(
+  player: PlayerState,
+  from: "hand" | "discard",
+  to: "hand" | "discard",
+  index: number,
+): void {
+  const [card] = player[from].splice(index, 1);
+  if (card) player[to].push(card);
+}
+
+function moveCardByUid(
+  player: PlayerState,
+  from: "hand" | "discard",
+  to: "hand" | "discard",
+  uid: string,
+): void {
+  const index = player[from].findIndex((card) => card.uid === uid);
+  if (index < 0) throw new GameRuleError("การ์ดที่เลือกไม่ได้อยู่ในโซนที่กำหนด");
+  moveCardAt(player, from, to, index);
+}
+
+function assertTurn(state: MatchState, actor: PlayerKey): void {
+  if (state.status !== "playing" || state.phase === "finished") {
+    throw new GameRuleError("การแข่งขันจบแล้ว");
   }
-  if (rule.kind === "random-discard") {
-    return state.players[otherPlayer(actor)].hand.length > 0
-      ? difficulty === "champion"
-        ? 30
-        : 18
-      : -1;
-  }
-  if (playablePlayerCount === 0) return 90 + rule.amount;
-  if (state.players[actor].hand.length <= 4) return 35 + rule.amount;
-  return difficulty === "champion" && rule.amount > rule.discard ? 8 : -1;
+  if (state.activePlayer !== actor) throw new GameRuleError("ยังไม่ใช่ตาของผู้เล่นนี้");
 }
 
-function stableChoiceIndex(state: MatchState, actor: PlayerKey, length: number): number {
-  if (length <= 1) return 0;
-  const salt = actor === "p1" ? 0x13579bdf : 0x2468ace0;
-  const mixed = normalizeSeed(state.rngState ^ state.turn ^ salt);
-  return mixed % length;
+function isActionPhase(phase: GamePhase): phase is CharacterAction {
+  return ACTIONS.includes(phase as CharacterAction);
 }
 
-function randomIndex(state: MatchState, length: number): number {
-  const random = nextRandom(state.rngState);
-  state.rngState = random.rngState;
-  return Math.min(length - 1, Math.floor(random.value * length));
+function otherPlayer(player: PlayerKey): PlayerKey {
+  return player === "p1" ? "p2" : "p1";
+}
+
+function rulesIdentity(definition: CardDefinition): string {
+  return definition.cardNo?.trim() || definition.id;
+}
+
+function normalizeToken(value: string): string {
+  return value.trim().toLowerCase().replace(/[^a-z0-9*]/g, "");
+}
+
+function finiteNumber(value: unknown, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+function positiveInteger(value: unknown, fallback: number): number {
+  return Math.max(0, Math.trunc(finiteNumber(value, fallback)));
 }
 
 function cloneMatch(state: MatchState): MatchState {
@@ -887,11 +1462,20 @@ function cloneMatch(state: MatchState): MatchState {
     court: {
       serve: cloneCourtPlay(state.court.serve),
       receive: cloneCourtPlay(state.court.receive),
+      toss: cloneCourtPlay(state.court.toss),
       set: cloneCourtPlay(state.court.set),
       attack: cloneCourtPlay(state.court.attack),
       block: cloneCourtPlay(state.court.block),
+      blockers: state.court.blockers.map((play) => cloneCourtPlay(play)!),
     },
     pending: { ...state.pending },
+    pendingChoice: state.pendingChoice
+      ? {
+          ...state.pendingChoice,
+          candidateUids: [...state.pendingChoice.candidateUids],
+          remainingEffects: state.pendingChoice.remainingEffects.map(cloneEffect),
+        }
+      : null,
     bonuses: {
       p1: { ...state.bonuses.p1 },
       p2: { ...state.bonuses.p2 },
@@ -909,6 +1493,8 @@ function clonePlayer(player: PlayerState): PlayerState {
     deck: player.deck.map(cloneCard),
     hand: player.hand.map(cloneCard),
     discard: player.discard.map(cloneCard),
+    eventArea: player.eventArea.map(cloneCard),
+    setCards: player.setCards.map(cloneCard),
   };
 }
 
@@ -917,15 +1503,35 @@ function cloneCard(card: CardInstance): CardInstance {
 }
 
 function cloneCourtPlay(play: CourtPlay | null): CourtPlay | null {
-  if (!play) return null;
-  return { ...play, card: cloneCard(play.card) };
+  return play ? { ...play, card: cloneCard(play.card) } : null;
+}
+
+function cloneEffect(effect: EffectSpec): EffectSpec {
+  return {
+    ...effect,
+    effects: effect.effects?.map(cloneEffect),
+    trigger: Array.isArray(effect.trigger) ? [...effect.trigger] : effect.trigger,
+  };
 }
 
 function pushEvent(state: MatchState, event: Omit<GameEvent, "turn">): void {
   state.events.push({ ...event, turn: state.turn });
   state.log.push(event.message);
-  if (state.events.length > 120) state.events.splice(0, state.events.length - 120);
-  if (state.log.length > 120) state.log.splice(0, state.log.length - 120);
+  if (state.events.length > 160) state.events.splice(0, state.events.length - 160);
+  if (state.log.length > 160) state.log.splice(0, state.log.length - 160);
+}
+
+function stableChoiceIndex(state: MatchState, actor: PlayerKey, length: number): number {
+  if (length <= 1) return 0;
+  const salt = actor === "p1" ? 0x13579bdf : 0x2468ace0;
+  return normalizeSeed(state.rngState ^ state.turn ^ salt) % length;
+}
+
+function randomIndex(state: MatchState, length: number): number {
+  if (length <= 1) return 0;
+  const random = nextRandom(state.rngState);
+  state.rngState = random.rngState;
+  return Math.min(length - 1, Math.floor(random.value * length));
 }
 
 function hashString(value: string): number {

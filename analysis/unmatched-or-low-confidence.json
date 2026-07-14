@@ -1,0 +1,657 @@
+{
+  "generated_at": "2026-07-13T16:09:54+00:00",
+  "count": 7,
+  "items": [
+    {
+      "local_file": "8201ab240f8a4b44959cad7ed0c1c590.webp",
+      "local_path": "D:\\Haikyu Vobaco-20260706T150829Z-3-001\\Haikyu Vobaco\\8201ab240f8a4b44959cad7ed0c1c590.webp",
+      "sha256": "7159160147c673553570d2f0dababa3cd7fcdd1618fa6564f9b457be53ce2536",
+      "aliases": [],
+      "all_local_files": [
+        "8201ab240f8a4b44959cad7ed0c1c590.webp"
+      ],
+      "dimensions": [
+        744,
+        1039
+      ],
+      "status": "matched",
+      "match": {
+        "official_key": "HV-P02-038-I",
+        "best_rmse": 0.044922,
+        "second_rmse": 0.244445,
+        "margin": 0.199523,
+        "confidence": "medium",
+        "confidence_score": 0.738,
+        "needs_review": false,
+        "top_candidates": [
+          {
+            "official_index": 217,
+            "official_key": "HV-P02-038-I",
+            "rmse": 0.044922
+          },
+          {
+            "official_index": 309,
+            "official_key": "HV-P03-007-I",
+            "rmse": 0.244445
+          },
+          {
+            "official_index": 89,
+            "official_key": "HV-P01-033-I",
+            "rmse": 0.248745
+          },
+          {
+            "official_index": 298,
+            "official_key": "HV-P03-001-I",
+            "rmse": 0.250223
+          },
+          {
+            "official_index": 227,
+            "official_key": "HV-P02-046-I",
+            "rmse": 0.260187
+          }
+        ],
+        "manual_verification": {
+          "sha256": "7159160147c673553570d2f0dababa3cd7fcdd1618fa6564f9b457be53ce2536",
+          "local_file": "8201ab240f8a4b44959cad7ed0c1c590.webp",
+          "official_key": "HV-P02-038-I",
+          "status": "verified",
+          "note": "Footer card number HV-P02-038 and printed name match the official candidate."
+        },
+        "review_resolution": "manual_verified"
+      },
+      "official": {
+        "official_key": "HV-P02-038-I",
+        "card_no": "HV-P02-038",
+        "image_end": "I",
+        "image_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/card/HV-P02-038-I.webp",
+        "name": "二口 堅治",
+        "name_ruby": "ふたくち けんじ",
+        "category": "CHARACTER",
+        "vobarity": "頂",
+        "stats": {
+          "serve": "1",
+          "block": "2",
+          "receive": "4",
+          "toss": "0",
+          "attack": "0"
+        },
+        "position": "WS",
+        "position_ruby": "ウイングスパイカー",
+        "affiliation": "伊達工業·2年",
+        "affiliation_ruby": "だてこうぎょう",
+        "skill": "[=登場][=ブロックエリア]\r\nこのターン中、ブロックに成功した時、[=ドシャット(4)]し、このキャラがサイドブロッカーの場合、次の相手のターン中、相手のレシーブキャラが登場するたび、そのキャラのレシーブポイントに－1する。",
+        "annotation": "[=ドシャット(N)]…このターン終了時、自分のブロックのオフェンスポイントはNになる。",
+        "colors": "#135410",
+        "product": {
+          "type": "HV-P02",
+          "name": "ブースターパック 最強の挑戦者",
+          "order": "102",
+          "package": ""
+        },
+        "illustrator": "JSK",
+        "source_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/"
+      },
+      "review_reasons": [
+        "medium_confidence_manual_check"
+      ]
+    },
+    {
+      "local_file": "9bf4280db13d41b0b43e987f83108f56.webp",
+      "local_path": "D:\\Haikyu Vobaco-20260706T150829Z-3-001\\Haikyu Vobaco\\9bf4280db13d41b0b43e987f83108f56.webp",
+      "sha256": "26f0f51e9d349f007390d4c37089d49a11a0d243bcea5efbde5779d1b964682c",
+      "aliases": [],
+      "all_local_files": [
+        "9bf4280db13d41b0b43e987f83108f56.webp"
+      ],
+      "dimensions": [
+        744,
+        1039
+      ],
+      "status": "matched",
+      "match": {
+        "official_key": "HV-P02-046-I",
+        "best_rmse": 0.045136,
+        "second_rmse": 0.245811,
+        "margin": 0.200675,
+        "confidence": "medium",
+        "confidence_score": 0.7367,
+        "needs_review": false,
+        "top_candidates": [
+          {
+            "official_index": 227,
+            "official_key": "HV-P02-046-I",
+            "rmse": 0.045136
+          },
+          {
+            "official_index": 309,
+            "official_key": "HV-P03-007-I",
+            "rmse": 0.245811
+          },
+          {
+            "official_index": 171,
+            "official_key": "HV-P02-004-I",
+            "rmse": 0.25156
+          },
+          {
+            "official_index": 89,
+            "official_key": "HV-P01-033-I",
+            "rmse": 0.254364
+          },
+          {
+            "official_index": 217,
+            "official_key": "HV-P02-038-I",
+            "rmse": 0.258764
+          }
+        ],
+        "manual_verification": {
+          "sha256": "26f0f51e9d349f007390d4c37089d49a11a0d243bcea5efbde5779d1b964682c",
+          "local_file": "9bf4280db13d41b0b43e987f83108f56.webp",
+          "official_key": "HV-P02-046-I",
+          "status": "verified",
+          "note": "Footer card number HV-P02-046 and printed name match the official candidate."
+        },
+        "review_resolution": "manual_verified"
+      },
+      "official": {
+        "official_key": "HV-P02-046-I",
+        "card_no": "HV-P02-046",
+        "image_end": "I",
+        "image_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/card/HV-P02-046-I.webp",
+        "name": "牛島 若利",
+        "name_ruby": "うしじま わかとし",
+        "category": "CHARACTER",
+        "vobarity": "頂",
+        "stats": {
+          "serve": "3",
+          "block": "1",
+          "receive": "3",
+          "toss": "0",
+          "attack": "2"
+        },
+        "position": "WS",
+        "position_ruby": "ウイングスパイカー",
+        "affiliation": "白鳥沢·3年",
+        "affiliation_ruby": "しらとりざわ",
+        "skill": "[=登場][=アタックエリア]\r\n自分のトスキャラが白鳥沢のSの場合、3ガッツ払えば使える。このキャラのアタックポイントに+3し、相手のレシーブエリアからガッツ2枚までをドロップする。",
+        "annotation": "-",
+        "colors": "#6D0272",
+        "product": {
+          "type": "HV-P02",
+          "name": "ブースターパック 最強の挑戦者",
+          "order": "102",
+          "package": ""
+        },
+        "illustrator": "JSK",
+        "source_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/"
+      },
+      "review_reasons": [
+        "medium_confidence_manual_check"
+      ]
+    },
+    {
+      "local_file": "ae1d2f37d92e40b09c51ab92768266a5.webp",
+      "local_path": "D:\\Haikyu Vobaco-20260706T150829Z-3-001\\Haikyu Vobaco\\ae1d2f37d92e40b09c51ab92768266a5.webp",
+      "sha256": "2267a1fb852ae47daff03e89411115a408f2a9c70ee05177d9d997caa0a1c977",
+      "aliases": [],
+      "all_local_files": [
+        "ae1d2f37d92e40b09c51ab92768266a5.webp"
+      ],
+      "dimensions": [
+        744,
+        1039
+      ],
+      "status": "matched",
+      "match": {
+        "official_key": "HV-P02-016-I",
+        "best_rmse": 0.045944,
+        "second_rmse": 0.264226,
+        "margin": 0.218282,
+        "confidence": "medium",
+        "confidence_score": 0.732,
+        "needs_review": false,
+        "top_candidates": [
+          {
+            "official_index": 187,
+            "official_key": "HV-P02-016-I",
+            "rmse": 0.045944
+          },
+          {
+            "official_index": 171,
+            "official_key": "HV-P02-004-I",
+            "rmse": 0.264226
+          },
+          {
+            "official_index": 73,
+            "official_key": "HV-P01-021-I",
+            "rmse": 0.271221
+          },
+          {
+            "official_index": 227,
+            "official_key": "HV-P02-046-I",
+            "rmse": 0.2785
+          },
+          {
+            "official_index": 51,
+            "official_key": "HV-P01-006-I",
+            "rmse": 0.280743
+          }
+        ],
+        "manual_verification": {
+          "sha256": "2267a1fb852ae47daff03e89411115a408f2a9c70ee05177d9d997caa0a1c977",
+          "local_file": "ae1d2f37d92e40b09c51ab92768266a5.webp",
+          "official_key": "HV-P02-016-I",
+          "status": "verified",
+          "note": "Footer card number HV-P02-016 and printed name match the official candidate."
+        },
+        "review_resolution": "manual_verified"
+      },
+      "official": {
+        "official_key": "HV-P02-016-I",
+        "card_no": "HV-P02-016",
+        "image_end": "I",
+        "image_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/card/HV-P02-016-I.webp",
+        "name": "宮 侑",
+        "name_ruby": "みや あつむ",
+        "category": "CHARACTER",
+        "vobarity": "頂",
+        "stats": {
+          "serve": "5",
+          "block": "0",
+          "receive": "0",
+          "toss": "1",
+          "attack": "0"
+        },
+        "position": "S",
+        "position_ruby": "セッター",
+        "affiliation": "稲荷崎·2年",
+        "affiliation_ruby": "いなりざき",
+        "skill": "[=登場][=トスエリア]\r\n3ガッツ払えば使える。カード1枚を引き、このキャラのトスポイントに+2する。さらに、このキャラが「どん ぴしゃり」のスキルで登場していた場合、次の相手のターン中、相手の[=ワンタッチ(N)]と[=レシーブフェイズ][=手札]で使えるスキルを無効にする。",
+        "annotation": "-",
+        "colors": "#98021F",
+        "product": {
+          "type": "HV-P02",
+          "name": "ブースターパック 最強の挑戦者",
+          "order": "102",
+          "package": ""
+        },
+        "illustrator": "JSK",
+        "source_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/"
+      },
+      "review_reasons": [
+        "medium_confidence_manual_check"
+      ]
+    },
+    {
+      "local_file": "aee46460249f4324a9550b01d48cd3ac.webp",
+      "local_path": "D:\\Haikyu Vobaco-20260706T150829Z-3-001\\Haikyu Vobaco\\aee46460249f4324a9550b01d48cd3ac.webp",
+      "sha256": "208519e72b7a77b865dbf1f8793f18e5f214f90d94bf9814f2d984dc15248113",
+      "aliases": [],
+      "all_local_files": [
+        "aee46460249f4324a9550b01d48cd3ac.webp"
+      ],
+      "dimensions": [
+        744,
+        1039
+      ],
+      "status": "matched",
+      "match": {
+        "official_key": "HV-P02-003-I",
+        "best_rmse": 0.047558,
+        "second_rmse": 0.256401,
+        "margin": 0.208843,
+        "confidence": "medium",
+        "confidence_score": 0.7226,
+        "needs_review": false,
+        "top_candidates": [
+          {
+            "official_index": 169,
+            "official_key": "HV-P02-003-I",
+            "rmse": 0.047558
+          },
+          {
+            "official_index": 69,
+            "official_key": "HV-P01-018-I",
+            "rmse": 0.256401
+          },
+          {
+            "official_index": 171,
+            "official_key": "HV-P02-004-I",
+            "rmse": 0.257376
+          },
+          {
+            "official_index": 214,
+            "official_key": "HV-P02-036-I",
+            "rmse": 0.267126
+          },
+          {
+            "official_index": 193,
+            "official_key": "HV-P02-020-I",
+            "rmse": 0.270855
+          }
+        ],
+        "manual_verification": {
+          "sha256": "208519e72b7a77b865dbf1f8793f18e5f214f90d94bf9814f2d984dc15248113",
+          "local_file": "aee46460249f4324a9550b01d48cd3ac.webp",
+          "official_key": "HV-P02-003-I",
+          "status": "verified",
+          "note": "Footer card number HV-P02-003 and printed name match the official candidate."
+        },
+        "review_resolution": "manual_verified"
+      },
+      "official": {
+        "official_key": "HV-P02-003-I",
+        "card_no": "HV-P02-003",
+        "image_end": "I",
+        "image_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/card/HV-P02-003-I.webp",
+        "name": "月島 蛍",
+        "name_ruby": "つきしま けい",
+        "category": "CHARACTER",
+        "vobarity": "頂",
+        "stats": {
+          "serve": "1",
+          "block": "2",
+          "receive": "3",
+          "toss": "0",
+          "attack": "2"
+        },
+        "position": "MB",
+        "position_ruby": "ミドルブロッカー",
+        "affiliation": "烏野·1年",
+        "affiliation_ruby": "からすの",
+        "skill": "[=登場][=ブロックエリア]\r\n相手のイベントエリアにあるカードが2枚以上の場合、自分の手札からイベントカード1枚をイベントエリアに置けば使える。カード1枚を引き、このキャラのブロックポイントに+6する。",
+        "annotation": "-",
+        "colors": "#E96F24",
+        "product": {
+          "type": "HV-P02",
+          "name": "ブースターパック 最強の挑戦者",
+          "order": "102",
+          "package": ""
+        },
+        "illustrator": "星 和貴",
+        "source_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/"
+      },
+      "review_reasons": [
+        "medium_confidence_manual_check"
+      ]
+    },
+    {
+      "local_file": "c5e98b5630f144478545911efe2437cb.webp",
+      "local_path": "D:\\Haikyu Vobaco-20260706T150829Z-3-001\\Haikyu Vobaco\\c5e98b5630f144478545911efe2437cb.webp",
+      "sha256": "40ba7315a9f60192cd72469a6fcdaea406aac53984a130d3feb9dc36a6cc29aa",
+      "aliases": [],
+      "all_local_files": [
+        "c5e98b5630f144478545911efe2437cb.webp"
+      ],
+      "dimensions": [
+        744,
+        1039
+      ],
+      "status": "matched",
+      "match": {
+        "official_key": "HV-P02-004-I",
+        "best_rmse": 0.047565,
+        "second_rmse": 0.251498,
+        "margin": 0.203933,
+        "confidence": "medium",
+        "confidence_score": 0.7225,
+        "needs_review": false,
+        "top_candidates": [
+          {
+            "official_index": 171,
+            "official_key": "HV-P02-004-I",
+            "rmse": 0.047565
+          },
+          {
+            "official_index": 227,
+            "official_key": "HV-P02-046-I",
+            "rmse": 0.251498
+          },
+          {
+            "official_index": 73,
+            "official_key": "HV-P01-021-I",
+            "rmse": 0.252264
+          },
+          {
+            "official_index": 169,
+            "official_key": "HV-P02-003-I",
+            "rmse": 0.258
+          },
+          {
+            "official_index": 69,
+            "official_key": "HV-P01-018-I",
+            "rmse": 0.259025
+          }
+        ],
+        "manual_verification": {
+          "sha256": "40ba7315a9f60192cd72469a6fcdaea406aac53984a130d3feb9dc36a6cc29aa",
+          "local_file": "c5e98b5630f144478545911efe2437cb.webp",
+          "official_key": "HV-P02-004-I",
+          "status": "verified",
+          "note": "Footer card number HV-P02-004 and printed name match the official candidate."
+        },
+        "review_resolution": "manual_verified"
+      },
+      "official": {
+        "official_key": "HV-P02-004-I",
+        "card_no": "HV-P02-004",
+        "image_end": "I",
+        "image_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/card/HV-P02-004-I.webp",
+        "name": "山口 忠",
+        "name_ruby": "やまぐち ただし",
+        "category": "CHARACTER",
+        "vobarity": "頂",
+        "stats": {
+          "serve": "2",
+          "block": "3",
+          "receive": "0",
+          "toss": "0",
+          "attack": "2"
+        },
+        "position": "MB",
+        "position_ruby": "ミドルブロッカー",
+        "affiliation": "烏野·1年",
+        "affiliation_ruby": "からすの",
+        "skill": "[=登場][=サーブエリア]\r\nこのキャラが烏野のキャラの上に登場していた場合、相手は手札からイベントカード1枚をイベントエリアに置いてもよい。そうしなかった場合、次の相手のターン中、相手がカードを手札に加えるたび、自分はカード1枚を引く。",
+        "annotation": "-",
+        "colors": "#E96F24",
+        "product": {
+          "type": "HV-P02",
+          "name": "ブースターパック 最強の挑戦者",
+          "order": "102",
+          "package": ""
+        },
+        "illustrator": "星 和貴",
+        "source_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/"
+      },
+      "review_reasons": [
+        "medium_confidence_manual_check"
+      ]
+    },
+    {
+      "local_file": "ce066be486f342e7ac0407583fc9c76c.webp",
+      "local_path": "D:\\Haikyu Vobaco-20260706T150829Z-3-001\\Haikyu Vobaco\\ce066be486f342e7ac0407583fc9c76c.webp",
+      "sha256": "60882c0cb5d4ec4cf6188c7d913365bc8f7132b6c6d7c45bd89791a5e9e67674",
+      "aliases": [],
+      "all_local_files": [
+        "ce066be486f342e7ac0407583fc9c76c.webp"
+      ],
+      "dimensions": [
+        744,
+        1039
+      ],
+      "status": "matched",
+      "match": {
+        "official_key": "HV-P02-036-I",
+        "best_rmse": 0.042842,
+        "second_rmse": 0.25859,
+        "margin": 0.215748,
+        "confidence": "medium",
+        "confidence_score": 0.7501,
+        "needs_review": false,
+        "top_candidates": [
+          {
+            "official_index": 214,
+            "official_key": "HV-P02-036-I",
+            "rmse": 0.042842
+          },
+          {
+            "official_index": 89,
+            "official_key": "HV-P01-033-I",
+            "rmse": 0.25859
+          },
+          {
+            "official_index": 309,
+            "official_key": "HV-P03-007-I",
+            "rmse": 0.258669
+          },
+          {
+            "official_index": 217,
+            "official_key": "HV-P02-038-I",
+            "rmse": 0.260154
+          },
+          {
+            "official_index": 169,
+            "official_key": "HV-P02-003-I",
+            "rmse": 0.262091
+          }
+        ],
+        "manual_verification": {
+          "sha256": "60882c0cb5d4ec4cf6188c7d913365bc8f7132b6c6d7c45bd89791a5e9e67674",
+          "local_file": "ce066be486f342e7ac0407583fc9c76c.webp",
+          "official_key": "HV-P02-036-I",
+          "status": "verified",
+          "note": "Footer card number HV-P02-036 and printed name match the official candidate."
+        },
+        "review_resolution": "manual_verified"
+      },
+      "official": {
+        "official_key": "HV-P02-036-I",
+        "card_no": "HV-P02-036",
+        "image_end": "I",
+        "image_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/card/HV-P02-036-I.webp",
+        "name": "青根 高伸",
+        "name_ruby": "あおね たかのぶ",
+        "category": "CHARACTER",
+        "vobarity": "頂",
+        "stats": {
+          "serve": "1",
+          "block": "2",
+          "receive": "1",
+          "toss": "0",
+          "attack": "3"
+        },
+        "position": "MB",
+        "position_ruby": "ミドルブロッカー",
+        "affiliation": "伊達工業·2年",
+        "affiliation_ruby": "だてこうぎょう",
+        "skill": "[=登場][=ブロックエリア]\r\n自分のブロックエリアに伊達工業のキャラが3人いる場合、2ガッツ払えば使える。このターン中、ブロックに成功した時、[=ドシャット(7)]する。",
+        "annotation": "[=ドシャット(N)]…このターン終了時、自分のブロックのオフェンスポイントはNになる。",
+        "colors": "#135410",
+        "product": {
+          "type": "HV-P02",
+          "name": "ブースターパック 最強の挑戦者",
+          "order": "102",
+          "package": ""
+        },
+        "illustrator": "JSK",
+        "source_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/"
+      },
+      "review_reasons": [
+        "medium_confidence_manual_check"
+      ]
+    },
+    {
+      "local_file": "d1e1baa0d17e4c6295ff449d5b176ef0.webp",
+      "local_path": "D:\\Haikyu Vobaco-20260706T150829Z-3-001\\Haikyu Vobaco\\d1e1baa0d17e4c6295ff449d5b176ef0.webp",
+      "sha256": "7c54031cce857612260ff2f1a795a1bc3e365be2e8aba0e48d6d05d125e99f8d",
+      "aliases": [],
+      "all_local_files": [
+        "d1e1baa0d17e4c6295ff449d5b176ef0.webp"
+      ],
+      "dimensions": [
+        744,
+        1039
+      ],
+      "status": "matched",
+      "match": {
+        "official_key": "HV-P02-020-I",
+        "best_rmse": 0.048689,
+        "second_rmse": 0.261934,
+        "margin": 0.213245,
+        "confidence": "medium",
+        "confidence_score": 0.716,
+        "needs_review": false,
+        "top_candidates": [
+          {
+            "official_index": 193,
+            "official_key": "HV-P02-020-I",
+            "rmse": 0.048689
+          },
+          {
+            "official_index": 325,
+            "official_key": "HV-P03-020-I",
+            "rmse": 0.261934
+          },
+          {
+            "official_index": 69,
+            "official_key": "HV-P01-018-I",
+            "rmse": 0.267106
+          },
+          {
+            "official_index": 169,
+            "official_key": "HV-P02-003-I",
+            "rmse": 0.270164
+          },
+          {
+            "official_index": 330,
+            "official_key": "HV-P03-023-I",
+            "rmse": 0.278273
+          }
+        ],
+        "manual_verification": {
+          "sha256": "7c54031cce857612260ff2f1a795a1bc3e365be2e8aba0e48d6d05d125e99f8d",
+          "local_file": "d1e1baa0d17e4c6295ff449d5b176ef0.webp",
+          "official_key": "HV-P02-020-I",
+          "status": "verified",
+          "note": "Footer card number HV-P02-020 and printed name match the official candidate."
+        },
+        "review_resolution": "manual_verified"
+      },
+      "official": {
+        "official_key": "HV-P02-020-I",
+        "card_no": "HV-P02-020",
+        "image_end": "I",
+        "image_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/card/HV-P02-020-I.webp",
+        "name": "宮 治",
+        "name_ruby": "みや おさむ",
+        "category": "CHARACTER",
+        "vobarity": "頂",
+        "stats": {
+          "serve": "3",
+          "block": "1",
+          "receive": "3",
+          "toss": "0",
+          "attack": "2"
+        },
+        "position": "WS",
+        "position_ruby": "ウイングスパイカー",
+        "affiliation": "稲荷崎·2年",
+        "affiliation_ruby": "いなりざき",
+        "skill": "[=登場][=アタックエリア]\r\n3ガッツ払えば使える。このキャラのアタックポイントに+3する。さらに、このキャラが「どん ぴしゃり」のスキルで登場していた場合、さらにアタックポイントに+1し、次の相手のターン中、相手は手札からブロックキャラを2人までしか登場させられない。",
+        "annotation": "-",
+        "colors": "#98021F",
+        "product": {
+          "type": "HV-P02",
+          "name": "ブースターパック 最強の挑戦者",
+          "order": "102",
+          "package": ""
+        },
+        "illustrator": "JSK",
+        "source_url": "https://www.takaratomy.co.jp/products/haikyuvobacabreak/cardlist/"
+      },
+      "review_reasons": [
+        "medium_confidence_manual_check"
+      ]
+    }
+  ]
+}

@@ -1,25 +1,38 @@
 "use client";
 
-import { type MatchState, type PlayerKey } from "@/lib/game-engine";
+import {
+  getLegalCommands,
+  type GameCommand,
+  type MatchState,
+  type PlayerKey,
+} from "@/lib/game-engine";
 import { CourtView } from "./CourtView";
 import { PlayerHand } from "./PlayerHand";
 
 export function MatchScreen({
-  match, playerKey, online, connection, onPlay, onExit,
+  match, playerKey, online, connection, onCommand, onExit,
 }: {
   match: MatchState;
   playerKey: PlayerKey;
   online: boolean;
   connection: string;
-  onPlay: (uid: string) => void;
+  onCommand: (command: GameCommand) => void;
   onExit: () => void;
 }) {
-  const state = match as MatchState & Record<string, any>;
+  const state = match;
   const opponentKey: PlayerKey = playerKey === "p1" ? "p2" : "p1";
-  const me = state.players[playerKey] as Record<string, any>;
-  const opponent = state.players[opponentKey] as Record<string, any>;
+  const me = state.players[playerKey];
+  const opponent = state.players[opponentKey];
   const winner = state.winner as PlayerKey | null;
   const myTurn = state.activePlayer === playerKey && !winner;
+  const commands = myTurn ? getLegalCommands(match, playerKey) : [];
+  const pendingChoice = state.pendingChoice?.player === playerKey;
+  const playCommands = commands.filter((command) => command.type === "playCard");
+  const canFinishBlock = commands.some((command) => command.type === "finishBlock");
+  const canDeclareLost = commands.some((command) => command.type === "lost");
+  const mySetCards = me.hiddenSetCardCount ?? me.setCards?.length ?? 0;
+  const opponentSetCards =
+    opponent.hiddenSetCardCount ?? opponent.setCards?.length ?? 0;
 
   return (
     <main className="match-screen">
@@ -32,7 +45,7 @@ export function MatchScreen({
           <i className={online ? "is-online" : ""} />
           {online ? connection : "AI MATCH"}
         </div>
-        <div className="set-label">SET {state.setNumber || 1}</div>
+        <div className="set-label">RALLY {state.rally || 1}</div>
       </header>
 
       <section className="opponent-row">
@@ -46,18 +59,67 @@ export function MatchScreen({
             </small>
           </div>
         </div>
-        <div className="scoreboard">
-          <div><small>เซต</small><b>{opponent.setsWon || 0}</b></div>
-          <strong>{opponent.score || 0}</strong>
-          <span>:</span>
-          <strong>{me.score || 0}</strong>
-          <div><small>เซต</small><b>{me.setsWon || 0}</b></div>
+        <div className="scoreboard" aria-label="สถานะ Lost และ Set Card">
+          <div><small>SET CARD</small><b>{opponentSetCards}</b></div>
+          <strong>{opponent.lostSets || 0}</strong>
+          <span>LOST</span>
+          <strong>{me.lostSets || 0}</strong>
+          <div><small>SET CARD</small><b>{mySetCards}</b></div>
         </div>
       </section>
 
       <CourtView state={state} myTurn={myTurn} />
-      <PlayerHand match={match} playerKey={playerKey}
-        me={me} myTurn={myTurn} onPlay={onPlay} />
+
+      {myTurn && !pendingChoice ? (
+        <section className="match-controls" aria-label="คำสั่งการแข่งขัน">
+          {state.phase === "defense" ? (
+            <>
+              <b>เลือกแนวรับ</b>
+              <button onClick={() => onCommand({ type: "chooseDefense", route: "receive" })}>
+                รับบอล + จั่ว 1
+              </button>
+              <button onClick={() => onCommand({ type: "chooseDefense", route: "block" })}>
+                บล็อก
+              </button>
+            </>
+          ) : null}
+          {state.phase === "draw" ? (
+            <button className="is-primary" onClick={() => onCommand({ type: "pass" })}>
+              จั่วแล้ว · ไปจังหวะรับบอล
+            </button>
+          ) : null}
+          {state.phase === "block" ? (
+            <>
+              <b>
+                Block {state.pending?.blockPower || 0} / พลังบุก {state.pending?.offensePower || 0}
+              </b>
+              <button
+                className="is-primary"
+                disabled={!canFinishBlock}
+                onClick={() => onCommand({ type: "finishBlock" })}
+              >
+                {canFinishBlock ? "ยืนยันพลัง Block" : "ลง Character ฝั่ง Block ก่อน"}
+              </button>
+            </>
+          ) : null}
+          {canDeclareLost && playCommands.length === 0 && state.phase !== "defense" ? (
+            <button
+              className="is-danger"
+              onClick={() => onCommand({ type: "lost", reason: "ไม่มี Character ที่ใช้ในจังหวะนี้" })}
+            >
+              ประกาศ LOST
+            </button>
+          ) : null}
+        </section>
+      ) : null}
+
+      <PlayerHand
+        match={match}
+        playerKey={playerKey}
+        me={me}
+        myTurn={myTurn}
+        onCommand={onCommand}
+      />
 
       {winner ? (
         <div className="result-overlay">
@@ -71,7 +133,8 @@ export function MatchScreen({
                 : "คู่แข่งชนะการแข่งขัน"}
             </h1>
             <p>
-              ผลการแข่งขัน {me.setsWon || 0} - {opponent.setsWon || 0} เซต
+              LOST {me.lostSets || 0} - {opponent.lostSets || 0}
+              {" · "}แพ้เมื่อ LOST ครบ 3 ครั้ง
             </p>
             <button className="button button--primary button--large" onClick={onExit}>
               กลับหน้าหลัก

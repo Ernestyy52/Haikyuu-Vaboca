@@ -1,0 +1,33 @@
+{
+  "generated_at": "2026-07-13T16:09:54+00:00",
+  "method": "official_catalogue_perceptual_image_matching",
+  "method_note": "Japanese OCR is not used for accepted records. Structured official metadata is joined after image matching; OCR/manual vision is reserved for the review queue.",
+  "source_directory": "D:\\Haikyu Vobaco-20260706T150829Z-3-001\\Haikyu Vobaco",
+  "local_total_files": 402,
+  "local_unique_images": 385,
+  "local_exact_duplicates": 17,
+  "official_reference_images": 521,
+  "matched_unique_images": 385,
+  "confidence_counts": {
+    "high": 378,
+    "medium": 7
+  },
+  "needs_review": 0,
+  "review_reason_counts": {
+    "medium_confidence_manual_check": 7
+  },
+  "unofficial_english_translation_records": 0,
+  "matched_with_english_translation": 0,
+  "manual_verification": {
+    "loaded": 7,
+    "verified": 7,
+    "stale_or_mismatched": 0
+  },
+  "review_contact_sheets": [],
+  "thresholds": {
+    "high": "best RMSE <= 0.035 and margin >= 0.060",
+    "medium": "best RMSE <= 0.070 and margin >= 0.030",
+    "review": "anything else, or collision"
+  },
+  "official_image_errors": 0
+}

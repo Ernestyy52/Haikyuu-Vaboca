@@ -2,7 +2,11 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  chooseAiAction, createMatch, playCard, type MatchState,
+  applyCommand,
+  chooseAiCommand,
+  createMatch,
+  type GameCommand,
+  type MatchState,
 } from "@/lib/game-engine";
 import {
   AI_PRESETS, CARDS_BY_ID, DECK_SIZE, DECK_STORAGE, PROFILE_STORAGE,
@@ -19,7 +23,7 @@ import { MatchScreen } from "./components/MatchScreen";
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
   const [deck, setDeck] = useState<string[]>(createDefaultDeck);
-  const [deckName, setDeckName] = useState("All Court 24");
+  const [deckName, setDeckName] = useState("All Court 40");
   const [playerName, setPlayerName] = useState("ผู้เล่น 1");
   const [difficulty, setDifficulty] = useState<Difficulty>("pro");
   const [match, setMatch] = useState<MatchState | null>(null);
@@ -38,6 +42,7 @@ export default function Home() {
         const validIds = savedDeck.cardIds
           .filter((id: string) => CARDS_BY_ID.has(id))
           .slice(0, DECK_SIZE);
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the saved client-only deck after mount
         setDeck(validIds);
         if (savedDeck.name) setDeckName(savedDeck.name);
       }
@@ -80,8 +85,8 @@ export default function Home() {
       setMatch((current) => {
         if (!current || current.status === "finished" ||
           current.activePlayer !== "p2") return current;
-        const uid = chooseAiAction(current, "p2", difficulty);
-        return uid ? playCard(current, "p2", uid) : current;
+        const command = chooseAiCommand(current, "p2", difficulty);
+        return command ? applyCommand(current, "p2", command) : current;
       });
     }, difficulty === "champion" ? 450 : 700);
     return () => window.clearTimeout(timer);
@@ -168,12 +173,14 @@ export default function Home() {
     }
   };
 
-  const handlePlay = async (uid: string) => {
+  const handleCommand = async (command: GameCommand) => {
     if (!match) return;
     if (!onlineRoom) {
-      setMatch((current) =>
-        current ? playCard(current, "p1", uid) : current
-      );
+      try {
+        setMatch(applyCommand(match, "p1", command));
+      } catch (error) {
+        setToast(error instanceof Error ? error.message : "ดำเนินคำสั่งไม่สำเร็จ");
+      }
       return;
     }
     try {
@@ -181,10 +188,10 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "play",
+          action: "command",
           code: onlineRoom.code,
           token: onlineRoom.token,
-          uid,
+          command,
           version: onlineRoom.version,
         }),
       });
@@ -194,13 +201,13 @@ export default function Home() {
           setOnlineRoom({ ...onlineRoom, ...data } as OnlineRoom);
           setMatch(data.match);
         }
-        throw new Error(data.error || "เล่นการ์ดไม่สำเร็จ");
+        throw new Error(data.message || "ดำเนินคำสั่งไม่สำเร็จ");
       }
       const next = { ...onlineRoom, ...data } as OnlineRoom;
       setOnlineRoom(next);
       if (next.match) setMatch(next.match);
     } catch (error) {
-      setToast(error instanceof Error ? error.message : "เล่นการ์ดไม่สำเร็จ");
+      setToast(error instanceof Error ? error.message : "ดำเนินคำสั่งไม่สำเร็จ");
     }
   };
 
@@ -244,7 +251,7 @@ export default function Home() {
           playerKey={onlineRoom?.playerKey || "p1"}
           online={Boolean(onlineRoom)}
           connection={onlineError ? "กำลังเชื่อมต่อใหม่" : "เชื่อมต่อแล้ว"}
-          onPlay={handlePlay}
+          onCommand={handleCommand}
           onExit={() => navigate("home")} />
       ) : null}
       <BottomNav screen={screen} onNavigate={navigate} />

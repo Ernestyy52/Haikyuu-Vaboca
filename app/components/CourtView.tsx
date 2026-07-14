@@ -1,14 +1,15 @@
 import { PHASE_LABEL } from "../game-data";
+import type { MatchState } from "@/lib/game-engine";
 import { MatchCard } from "./MatchCard";
 
 export function CourtView({
   state, myTurn,
 }: {
-  state: Record<string, any>;
+  state: MatchState;
   myTurn: boolean;
 }) {
   const court = state.court || {};
-  const phases = ["serve", "receive", "set", "attack", "block"];
+  const phases = ["serve", "receive", "toss", "attack", "block"] as const;
   const eventText =
     state.log?.[state.log.length - 1] ||
     "เตรียมอ่านเกม แล้วเลือกการ์ดที่เหมาะกับจังหวะ";
@@ -25,12 +26,16 @@ export function CourtView({
       <div className="court-slots">
         {phases.map((phase) => {
           const played = court[phase];
-          const instance = played?.card || played?.instance || played;
+          const instance = played?.card;
           const slotNumber =
             phase === "serve" ? "01" :
             phase === "receive" ? "02" :
-            phase === "set" ? "03" :
+            phase === "toss" ? "03" :
             phase === "attack" ? "04" : "05";
+          const power =
+            phase === "block"
+              ? state.pending?.blockPower
+              : played?.power;
           return (
             <div
               className={"court-slot court-slot--" + phase +
@@ -43,8 +48,11 @@ export function CourtView({
               ) : (
                 <span className="slot-index">{slotNumber}</span>
               )}
-              {played?.power != null ? (
-                <b className="slot-power">{played.power}</b>
+              {phase === "block" && court.blockers?.length > 1 ? (
+                <span className="blocker-count">×{court.blockers.length}</span>
+              ) : null}
+              {power != null ? (
+                <b className="slot-power">{power}</b>
               ) : null}
             </div>
           );

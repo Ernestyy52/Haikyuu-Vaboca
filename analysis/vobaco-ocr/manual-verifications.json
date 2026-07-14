@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-07-13T16:05:00+00:00",
+  "method": "visual_footer_card_number_and_printed_name",
+  "items": [
+    {
+      "sha256": "7159160147c673553570d2f0dababa3cd7fcdd1618fa6564f9b457be53ce2536",
+      "local_file": "8201ab240f8a4b44959cad7ed0c1c590.webp",
+      "official_key": "HV-P02-038-I",
+      "status": "verified",
+      "note": "Footer card number HV-P02-038 and printed name match the official candidate."
+    },
+    {
+      "sha256": "26f0f51e9d349f007390d4c37089d49a11a0d243bcea5efbde5779d1b964682c",
+      "local_file": "9bf4280db13d41b0b43e987f83108f56.webp",
+      "official_key": "HV-P02-046-I",
+      "status": "verified",
+      "note": "Footer card number HV-P02-046 and printed name match the official candidate."
+    },
+    {
+      "sha256": "2267a1fb852ae47daff03e89411115a408f2a9c70ee05177d9d997caa0a1c977",
+      "local_file": "ae1d2f37d92e40b09c51ab92768266a5.webp",
+      "official_key": "HV-P02-016-I",
+      "status": "verified",
+      "note": "Footer card number HV-P02-016 and printed name match the official candidate."
+    },
+    {
+      "sha256": "208519e72b7a77b865dbf1f8793f18e5f214f90d94bf9814f2d984dc15248113",
+      "local_file": "aee46460249f4324a9550b01d48cd3ac.webp",
+      "official_key": "HV-P02-003-I",
+      "status": "verified",
+      "note": "Footer card number HV-P02-003 and printed name match the official candidate."
+    },
+    {
+      "sha256": "40ba7315a9f60192cd72469a6fcdaea406aac53984a130d3feb9dc36a6cc29aa",
+      "local_file": "c5e98b5630f144478545911efe2437cb.webp",
+      "official_key": "HV-P02-004-I",
+      "status": "verified",
+      "note": "Footer card number HV-P02-004 and printed name match the official candidate."
+    },
+    {
+      "sha256": "60882c0cb5d4ec4cf6188c7d913365bc8f7132b6c6d7c45bd89791a5e9e67674",
+      "local_file": "ce066be486f342e7ac0407583fc9c76c.webp",
+      "official_key": "HV-P02-036-I",
+      "status": "verified",
+      "note": "Footer card number HV-P02-036 and printed name match the official candidate."
+    },
+    {
+      "sha256": "7c54031cce857612260ff2f1a795a1bc3e365be2e8aba0e48d6d05d125e99f8d",
+      "local_file": "d1e1baa0d17e4c6295ff449d5b176ef0.webp",
+      "official_key": "HV-P02-020-I",
+      "status": "verified",
+      "note": "Footer card number HV-P02-020 and printed name match the official candidate."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = "haikyu-card-arena-v1";
+const CACHE_NAME = "haikyu-card-arena-v2-vobaco-break";
 const APP_SHELL = ["/", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

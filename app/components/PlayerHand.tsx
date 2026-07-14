@@ -1,21 +1,90 @@
 "use client";
 
-import type { CSSProperties } from "react";
-import { legalCard, type MatchState, type PlayerKey } from "@/lib/game-engine";
+import { useState, type CSSProperties } from "react";
+import {
+  legalCard,
+  type GameCommand,
+  type MatchState,
+  type PlayerKey,
+  type PlayerState,
+} from "@/lib/game-engine";
 import { PHASE_LABEL, cardForInstance } from "../game-data";
 import { MatchCard } from "./MatchCard";
 
 export function PlayerHand({
-  match, playerKey, me, myTurn, onPlay,
+  match, playerKey, me, myTurn, onCommand,
 }: {
   match: MatchState;
   playerKey: PlayerKey;
-  me: Record<string, any>;
+  me: PlayerState;
   myTurn: boolean;
-  onPlay: (uid: string) => void;
+  onCommand: (command: GameCommand) => void;
 }) {
-  const state = match as MatchState & Record<string, any>;
+  const state = match;
   const hand = (me.hand || []) as Array<{ uid: string; cardId: string }>;
+  const choice = state.pendingChoice?.player === playerKey
+    ? state.pendingChoice
+    : null;
+  const [selection, setSelection] = useState<{
+    choiceId: string;
+    uids: string[];
+  }>({ choiceId: "", uids: [] });
+  const selected =
+    choice && selection.choiceId === choice.id ? selection.uids : [];
+
+  if (choice) {
+    const source =
+      choice.kind === "recover"
+        ? (me.discard || [])
+        : hand;
+    const candidates = source
+      .filter((card) => choice.candidateUids.includes(card.uid));
+    const toggle = (uid: string) => {
+      setSelection((current) => {
+        const currentUids =
+          current.choiceId === choice.id ? current.uids : [];
+        const uids = currentUids.includes(uid)
+          ? currentUids.filter((item) => item !== uid)
+          : currentUids.length >= choice.max
+            ? currentUids
+            : [...currentUids, uid];
+        return { choiceId: choice.id, uids };
+      });
+    };
+    const ready = selected.length >= choice.min && selected.length <= choice.max;
+
+    return (
+      <section className="choice-panel" aria-label="ตัวเลือกจากเอฟเฟกต์">
+        <div>
+          <b>{choice.kind === "recover" ? "เลือกการ์ดกลับขึ้นมือ" : "เลือกการ์ดทิ้ง"}</b>
+          <small>เลือก {choice.min}-{choice.max} ใบ แล้วกดยืนยัน</small>
+        </div>
+        <div className="choice-cards">
+          {candidates.map((instance) => (
+            <button
+              key={instance.uid}
+              className={selected.includes(instance.uid) ? "is-selected" : ""}
+              onClick={() => toggle(instance.uid)}
+            >
+              <MatchCard instance={instance} />
+            </button>
+          ))}
+        </div>
+        <button
+          className="choice-confirm"
+          disabled={!ready}
+          onClick={() => onCommand({
+            type: "resolveChoice",
+            choiceId: choice.id,
+            cardUids: selected,
+          })}
+        >
+          ยืนยัน ({selected.length})
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className="hand-panel">
       <div className="hand-meta">
@@ -25,8 +94,7 @@ export function PlayerHand({
             <b>{me.name || "ผู้เล่น"}</b>
             <small>
               กอง {me.hiddenDeckCount ?? me.deck?.length ?? 0}
-              {" · "}
-              ทิ้ง {me.discard?.length ?? 0}
+              {" · "}ทิ้ง {me.discard?.length ?? 0}
             </small>
           </div>
         </div>
@@ -39,17 +107,12 @@ export function PlayerHand({
       <div className="hand-scroll" role="list" aria-label="การ์ดในมือ">
         {hand.map((instance, index) => {
           const card = cardForInstance(instance);
-          let canPlay = myTurn;
-          try {
-            canPlay = canPlay && legalCard(match, playerKey, instance);
-          } catch {
-            canPlay = myTurn;
-          }
+          const canPlay = myTurn && legalCard(match, playerKey, instance);
           return (
             <button
               className={"hand-card" + (canPlay ? " can-play" : "")}
               key={instance.uid}
-              onClick={() => canPlay && onPlay(instance.uid)}
+              onClick={() => canPlay && onCommand({ type: "playCard", uid: instance.uid })}
               disabled={!canPlay}
               style={{ "--order": index } as CSSProperties}
               role="listitem"

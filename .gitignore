@@ -37,6 +37,10 @@ yarn-error.log*
 # typescript
 next-env.d.ts
 /dist/
+*.tsbuildinfo
+
+# python tooling
+__pycache__/
 /.wrangler/
 /outputs/
 /work/
