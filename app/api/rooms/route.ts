@@ -203,6 +203,11 @@ function normalizeCommand(value: unknown): GameCommand {
       return { type: "pass" };
     case "lost":
       return { type: "lost", reason: "ผู้เล่นประกาศ LOST" };
+    case "mulligan":
+      if (!Array.isArray(command.cardUids) || command.cardUids.length > MATCH_RULES.startingHandSize) {
+        throw new ApiError(400, "invalid_command", "Mulligan may contain at most the opening hand.");
+      }
+      return { type: "mulligan", cardUids: command.cardUids.map(normalizeUid) };
     case "resolveChoice": {
       const choiceId = normalizeUid(command.choiceId);
       if (

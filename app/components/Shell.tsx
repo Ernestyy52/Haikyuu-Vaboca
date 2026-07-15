@@ -29,6 +29,9 @@ export function TopBar({
           หน้าหลัก
         </button>
         <button className={screen === "decks" ? "is-active" : ""} onClick={() => onNavigate("decks")}>
+        <button className={screen === "social" ? "is-active" : ""} onClick={() => onNavigate("social")}>
+          ล็อบบี้
+        </button>
           เด็คของฉัน
         </button>
         <button className="nav-play" onClick={() => onNavigate("play")}>
@@ -56,7 +59,7 @@ export function BottomNav({
         <span>▤</span>เด็ค
       </button>
       <button
-        className={screen === "play" || screen === "lobby" ? "is-active" : ""}
+        className={screen === "play" || screen === "lobby" || screen === "social" ? "is-active" : ""}
         onClick={() => onNavigate("play")}
       >
         <span>▶</span>เล่น

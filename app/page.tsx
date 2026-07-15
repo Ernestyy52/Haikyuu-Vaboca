@@ -10,6 +10,7 @@ import {
 } from "@/lib/game-engine";
 import {
   AI_PRESETS, CARDS_BY_ID, DECK_SIZE, DECK_STORAGE, PROFILE_STORAGE,
+  publicAssetPath,
   buildPresetDeck, createDefaultDeck,
   type AiStyle, type Difficulty, type Screen,
 } from "./game-data";
@@ -19,6 +20,7 @@ import { DeckBuilder } from "./components/DeckBuilder";
 import { PlayScreen } from "./components/PlayScreen";
 import { LobbyScreen, type OnlineRoom } from "./components/LobbyScreen";
 import { MatchScreen } from "./components/MatchScreen";
+import { SocialLobby } from "./components/SocialLobby";
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -48,13 +50,15 @@ export default function Home() {
       }
       if (savedProfile?.name) setPlayerName(savedProfile.name);
       const requested = new URLSearchParams(window.location.search).get("screen");
-      if (requested === "play" || requested === "decks") setScreen(requested);
+      if (requested === "play" || requested === "decks" || requested === "social") setScreen(requested);
     } catch {
       setDeck(createDefaultDeck());
     }
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker.register(publicAssetPath("/sw.js"), {
+        scope: publicAssetPath("/"),
+      }).catch(() => undefined);
     }
     const captureInstall = (event: Event) => {
       event.preventDefault();
@@ -237,6 +241,9 @@ export default function Home() {
           onJoinRoom={(code, name) =>
             roomRequest({ action: "join", code, playerName: name, deckIds: deck })
           } />
+      ) : null}
+      {screen === "social" ? (
+        <SocialLobby playerName={playerName} deckName={deckName} onBack={() => navigate("home")} />
       ) : null}
       {screen === "lobby" && onlineRoom ? (
         <LobbyScreen room={onlineRoom}

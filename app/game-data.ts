@@ -1,6 +1,6 @@
 import cardsJson from "./data/cards.json";
 
-export type Screen = "home" | "decks" | "play" | "lobby" | "match";
+export type Screen = "home" | "decks" | "play" | "lobby" | "social" | "match";
 export type Filter = "all" | "character" | "event";
 export type Difficulty = "rookie" | "pro" | "champion";
 export type AiStyle = "quick" | "wall" | "serve" | "balance";
@@ -71,11 +71,20 @@ export const EVENT_LIMIT = 8;
 export const CATALOG_VERSION = "vobaco-break-2026-07-13";
 export const DECK_STORAGE = "haikyu-card-arena-deck-v2";
 export const PROFILE_STORAGE = "haikyu-card-arena-profile-v1";
+export const PUBLIC_BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+
+/** Keeps public assets working on a repository-scoped static host such as GitHub Pages. */
+export function publicAssetPath(path: string): string {
+  if (/^https?:\/\//.test(path)) return path;
+  const normalized = path.startsWith("/") ? path : `/${path}`;
+  return `${PUBLIC_BASE_PATH}${normalized}`;
+}
 
 export const PHASE_LABEL: Record<string, string> = {
   chooseDefense: "เลือกบล็อกหรือรับบอล",
   serve: "เสิร์ฟ",
   defense: "เลือกบล็อกหรือรับบอล",
+  mulligan: "เปลี่ยนมือเริ่มต้น",
   block: "บล็อก",
   draw: "จั่ว",
   receive: "รับบอล",

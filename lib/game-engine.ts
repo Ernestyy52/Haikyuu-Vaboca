@@ -5,12 +5,12 @@ export type CardKind = "character" | "event";
 export type LegacyCardType = "player" | "character" | "tactic" | "event";
 export type CharacterAction = "serve" | "block" | "receive" | "toss" | "attack";
 export type DefenseRoute = "receive" | "block";
-export type GamePhase = CharacterAction | "draw" | "defense" | "finished";
+export type GamePhase = CharacterAction | "draw" | "defense" | "mulligan" | "finished";
 export type PlayablePhase = CharacterAction;
 export type CardPlayMode = "action" | "event";
 export type AiDifficulty = "rookie" | "pro" | "champion";
 
-export const RULESET_VERSION = "break-official-2026-07-15.2";
+export const RULESET_VERSION = "break-official-2026-07-15.3";
 
 export interface CardStats {
   position?: string;
@@ -60,6 +60,7 @@ export interface CardDefinition {
   effectSpec?: EffectSpec | EffectSpec[] | null;
   copies?: number;
   effectThai?: string;
+  rarity?: string;
 }
 
 export interface CardInstance {
@@ -99,13 +100,18 @@ export interface CourtPlay {
 
 export interface CourtState {
   serve: CourtPlay | null;
+  serveGuts: CardInstance[];
   receive: CourtPlay | null;
+  receiveGuts: CardInstance[];
   toss: CourtPlay | null;
+  tossGuts: CardInstance[];
   /** Compatibility alias for clients that called toss "set". */
   set: CourtPlay | null;
   attack: CourtPlay | null;
+  attackGuts: CardInstance[];
   /** Most recently committed blocker. */
   block: CourtPlay | null;
+  blockGuts: CardInstance[];
   /** BREAK permits combined blockers. */
   blockers: CourtPlay[];
 }
@@ -201,6 +207,8 @@ export interface MatchState {
   court: CourtState;
   pending: PendingPower;
   pendingChoice: PendingChoice | null;
+  /** Each player may return any number of opening cards and redraw once. */
+  mulligan: Record<PlayerKey, boolean>;
   bonuses: Record<PlayerKey, PlayerBonuses>;
   setHistory: SetResult[];
   lastPointWinner: PlayerKey | null;
@@ -224,6 +232,7 @@ export type GameCommand =
   | { type: "finishBlock" }
   | { type: "pass" }
   | { type: "lost"; reason?: string }
+  | { type: "mulligan"; cardUids: string[] }
   | {
       type: "resolveChoice";
       choiceId: string;
@@ -272,6 +281,18 @@ export const CARD_DEFINITIONS: Readonly<Record<string, CardDefinition>> =
   Object.freeze(catalog);
 export const CARD_DEFINITIONS_BY_CARD_NO: Readonly<Record<string, CardDefinition[]>> =
   Object.freeze(catalogByCardNo);
+const RARITY_REFERENCE_ORDER = ["N", "R", "S", "\u9802", "P"] as const;
+const rulesCatalogByCardNo: Record<string, CardDefinition> = {};
+for (const [cardNo, variants] of Object.entries(catalogByCardNo)) {
+  rulesCatalogByCardNo[cardNo] = [...variants].sort((left, right) => {
+    const leftRank = RARITY_REFERENCE_ORDER.indexOf(left.rarity as never);
+    const rightRank = RARITY_REFERENCE_ORDER.indexOf(right.rarity as never);
+    return rightRank - leftRank || left.id.localeCompare(right.id);
+  })[0];
+}
+/** Gameplay reads one reference record per card number; artwork stays selectable. */
+export const CARD_RULE_DEFINITIONS_BY_CARD_NO: Readonly<Record<string, CardDefinition>> =
+  Object.freeze(rulesCatalogByCardNo);
 export const CATALOG_VERSION = `catalog-${hashString(
   rawCatalog
     .map((card) => `${card.id}:${rulesIdentity(card)}:${getCardKind(card)}`)
@@ -281,11 +302,16 @@ export const CATALOG_VERSION = `catalog-${hashString(
 
 const emptyCourt = (): CourtState => ({
   serve: null,
+  serveGuts: [],
   receive: null,
+  receiveGuts: [],
   toss: null,
+  tossGuts: [],
   set: null,
   attack: null,
+  attackGuts: [],
   block: null,
+  blockGuts: [],
   blockers: [],
 });
 
@@ -311,6 +337,14 @@ const emptyBonuses = (): PlayerBonuses => ({
 
 export function getCardDefinition(cardId: string): CardDefinition | undefined {
   return CARD_DEFINITIONS[cardId];
+}
+
+/** The official reference text applies to every art/rarity variant of a card number. */
+export function getCardRulesDefinition(cardId: string): CardDefinition | undefined {
+  const artworkDefinition = CARD_DEFINITIONS[cardId];
+  return artworkDefinition
+    ? CARD_RULE_DEFINITIONS_BY_CARD_NO[rulesIdentity(artworkDefinition)]
+    : undefined;
 }
 
 export function getCardKind(definition: CardDefinition): CardKind {
@@ -396,7 +430,7 @@ export function createMatch(
     status: "playing",
     rulesetVersion: RULESET_VERSION,
     catalogVersion: CATALOG_VERSION,
-    phase: "serve",
+    phase: "mulligan",
     activePlayer: server,
     server,
     setNumber: 1,
@@ -409,6 +443,7 @@ export function createMatch(
     court: emptyCourt(),
     pending: emptyPending(),
     pendingChoice: null,
+    mulligan: { p1: false, p2: false },
     bonuses: { p1: emptyBonuses(), p2: emptyBonuses() },
     setHistory: [],
     lastPointWinner: null,
@@ -420,8 +455,6 @@ export function createMatch(
     events: [],
   };
 
-  reserveFaceDownSetCards(state, "p1");
-  reserveFaceDownSetCards(state, "p2");
   drawToHandSize(state, "p1", state.rules.startingHandSize);
   drawToHandSize(state, "p2", state.rules.startingHandSize);
   pushEvent(state, {
@@ -441,11 +474,15 @@ export function getCardPlayModes(
   if (state.pendingChoice || state.activePlayer !== actor) return [];
   if (cardInstance.owner !== undefined && cardInstance.owner !== actor) return [];
   if (!state.players[actor].hand.some((card) => card.uid === cardInstance.uid)) return [];
-  const definition = CARD_DEFINITIONS[cardInstance.cardId];
+  const definition = getCardRulesDefinition(cardInstance.cardId);
   if (!definition) return [];
 
   const modes: CardPlayMode[] = [];
-  if (isActionPhase(state.phase) && isCharacterPlayableAs(definition, state.phase)) {
+  if (
+    isActionPhase(state.phase) &&
+    isCharacterPlayableAs(definition, state.phase) &&
+    (state.phase !== "block" || canAddBlocker(state, definition))
+  ) {
     modes.push("action");
   }
   if (getCardKind(definition) === "event") {
@@ -484,6 +521,9 @@ export function getLegalCommands(state: MatchState, actor: PlayerKey): GameComma
     }];
   }
   if (state.activePlayer !== actor) return [];
+  if (state.phase === "mulligan") {
+    return [{ type: "mulligan", cardUids: [] }];
+  }
 
   const commands: GameCommand[] = [];
   if (state.phase === "defense") {
@@ -525,6 +565,8 @@ export function applyCommand(
       return passAction(state, actor);
     case "lost":
       return declareLost(state, actor, command.reason);
+    case "mulligan":
+      return takeMulligan(state, actor, command.cardUids);
     case "resolveChoice":
       return resolveChoice(state, actor, command.choiceId, command.cardUids);
   }
@@ -546,7 +588,8 @@ export function playCard(
 
   const draft = cloneMatch(state);
   const playedCard = removeCardFromHand(draft, actor, uid);
-  const definition = CARD_DEFINITIONS[playedCard.cardId];
+  const definition = getCardRulesDefinition(playedCard.cardId);
+  if (!definition) throw new GameRuleError("ไม่พบข้อมูลกติกาของการ์ดใบนี้");
   draft.turn += 1;
   if (mode === "event") {
     playIntoEventArea(draft, actor, playedCard, definition);
@@ -576,7 +619,7 @@ export function chooseDefense(
   if (route === "receive") {
     drawCards(draft, actor, 1);
   } else {
-    discardCurrentBlockers(draft);
+    discardSideBlockers(draft);
     draft.pending.blockPower = 0;
   }
   pushEvent(draft, {
@@ -599,8 +642,8 @@ export function finishBlock(state: MatchState, actor: PlayerKey): MatchState {
     throw new GameRuleError("ต้องลง Character ในพื้นที่ Block อย่างน้อย 1 ใบ");
   }
   if (blockPower >= offensePower) {
-    const counterOffense = Math.max(0, draft.pending.counterOffenseBonus);
-    discardCurrentBlockers(draft);
+    const counterOffense = draft.pending.counterOffenseBonus;
+    discardSideBlockers(draft);
     draft.pending.offensePower = counterOffense;
     draft.pending.blockPower = 0;
     draft.pending.counterOffenseBonus = 0;
@@ -658,6 +701,45 @@ export function declareLost(
   if (state.pendingChoice) throw new GameRuleError("ต้องแก้ตัวเลือกที่ค้างอยู่ก่อน");
   const draft = cloneMatch(state);
   resolveSetLoss(draft, actor, otherPlayer(actor), reason);
+  return draft;
+}
+
+/** Handles the optional once-per-player redraw before either Set Card is reserved. */
+export function takeMulligan(
+  state: MatchState,
+  actor: PlayerKey,
+  selectedUids: readonly string[],
+): MatchState {
+  assertTurn(state, actor);
+  if (state.phase !== "mulligan") throw new GameRuleError("ยังไม่ใช่ขั้นเปลี่ยนมือเริ่มต้น");
+  if (state.mulligan[actor]) throw new GameRuleError("ผู้เล่นนี้เปลี่ยนมือเริ่มต้นไปแล้ว");
+  const unique = [...new Set(selectedUids)];
+  const player = state.players[actor];
+  if (unique.some((uid) => !player.hand.some((card) => card.uid === uid))) {
+    throw new GameRuleError("การ์ดที่เลือกเปลี่ยนต้องอยู่ในมือเริ่มต้น");
+  }
+  const draft = cloneMatch(state);
+  const returned = unique.map((uid) => removeCardFromHand(draft, actor, uid));
+  for (const card of returned) draft.players[actor].deck.push(card);
+  const shuffled = shuffleWithState(draft.players[actor].deck, draft.rngState);
+  draft.players[actor].deck = shuffled.items;
+  draft.rngState = shuffled.rngState;
+  drawToHandSize(draft, actor, draft.rules.startingHandSize);
+  draft.mulligan[actor] = true;
+  const next = otherPlayer(actor);
+  if (!draft.mulligan[next]) {
+    draft.activePlayer = next;
+    return draft;
+  }
+  reserveFaceDownSetCards(draft, "p1");
+  reserveFaceDownSetCards(draft, "p2");
+  draft.activePlayer = draft.server;
+  draft.phase = "serve";
+  pushEvent(draft, {
+    type: "match-start",
+    message: `${draft.players[draft.server].name} เริ่มเสิร์ฟ`,
+    actor: draft.server,
+  });
   return draft;
 }
 
@@ -730,6 +812,7 @@ export function chooseAiCommand(
     const count = command.min ?? 0;
     return { ...command, cardUids: (command.candidateUids ?? []).slice(0, count) };
   }
+  if (state.phase === "mulligan") return { type: "mulligan", cardUids: [] };
   if (state.phase === "defense") return chooseAiDefense(state, actor, difficulty);
   if (
     state.phase === "block" &&
@@ -747,7 +830,7 @@ export function chooseAiCommand(
   const modeledEvents = cardCommands.filter((command) => {
     if (!command.modes?.includes("event")) return false;
     const card = state.players[actor].hand.find((candidate) => candidate.uid === command.uid);
-    return Boolean(card && CARD_DEFINITIONS[card.cardId]?.effectSpec);
+    return Boolean(card && getCardRulesDefinition(card.cardId)?.effectSpec);
   });
 
   if (actionCommands.length > 0) {
@@ -877,14 +960,20 @@ function playCharacterAction(
 ): void {
   const stat = getCharacterStat(definition, action);
   if (stat === null) throw new GameRuleError("Character ใบนี้เป็นขีดและใช้ในจังหวะนี้ไม่ได้");
-  const power = Math.max(0, stat + state.bonuses[actor][action]);
+  const power = stat + state.bonuses[actor][action];
   state.bonuses[actor][action] = 0;
   const play: CourtPlay = { player: actor, card, action, power };
   if (action === "block") {
+    if (state.court.blockers.length === 0) {
+      const previousCenter = state.court.block;
+      if (previousCenter) state.court.blockGuts.push(previousCenter.card);
+      state.court.block = play;
+    }
     state.court.blockers.push(play);
-    state.court.block = play;
     state.pending.blockPower += power;
   } else {
+    const previousCharacter = state.court[action];
+    if (previousCharacter) gutsFor(state.court, action).push(previousCharacter.card);
     state.court[action] = play;
     if (action === "toss") state.court.set = play;
   }
@@ -1022,29 +1111,39 @@ function resetSetState(state: MatchState): void {
   state.bonuses = { p1: emptyBonuses(), p2: emptyBonuses() };
 }
 
-function discardCurrentBlockers(state: MatchState): void {
-  for (const play of state.court.blockers) {
+function discardSideBlockers(state: MatchState): void {
+  const [, ...sideBlockers] = state.court.blockers;
+  for (const play of sideBlockers) {
     state.players[play.player].discard.push(play.card);
   }
   state.court.blockers = [];
-  state.court.block = null;
   state.pending.blockPower = 0;
 }
 
 function moveSetCardsToDiscard(state: MatchState): void {
   const seen = new Set<string>();
+  const drop = (card: CardInstance) => {
+    if (seen.has(card.uid)) return;
+    seen.add(card.uid);
+    state.players[card.owner].discard.push(card);
+  };
   const plays: Array<CourtPlay | null> = [
     state.court.serve,
     state.court.receive,
     state.court.toss,
     state.court.attack,
+    state.court.block,
     ...state.court.blockers,
   ];
-  for (const play of plays) {
-    if (!play || seen.has(play.card.uid)) continue;
-    seen.add(play.card.uid);
-    state.players[play.player].discard.push(play.card);
-  }
+  for (const play of plays) if (play) drop(play.card);
+  const guts = [
+    ...state.court.serveGuts,
+    ...state.court.receiveGuts,
+    ...state.court.tossGuts,
+    ...state.court.attackGuts,
+    ...state.court.blockGuts,
+  ];
+  for (const card of guts) drop(card);
   for (const key of ["p1", "p2"] as const) {
     state.players[key].discard.push(...state.players[key].eventArea);
     state.players[key].eventArea = [];
@@ -1181,15 +1280,15 @@ function addPowerModifier(
     if (action === "block") {
       const last = state.court.blockers[state.court.blockers.length - 1];
       if (last?.player === target) {
-        last.power = Math.max(0, last.power + amount);
+        last.power += amount;
         state.court.block = last;
-        state.pending.blockPower = Math.max(0, state.pending.blockPower + amount);
+        state.pending.blockPower += amount;
         return;
       }
     } else {
       const play = state.court[action];
       if (play?.player === target) {
-        play.power = Math.max(0, play.power + amount);
+        play.power += amount;
         if (action === "toss") state.court.set = play;
         return;
       }
@@ -1295,16 +1394,22 @@ function timingAllows(definition: CardDefinition, phase: GamePhase): boolean {
 
 function hasLegalCharacterAction(state: MatchState, actor: PlayerKey): boolean {
   if (!isActionPhase(state.phase)) return false;
-  const action = state.phase;
-  return state.players[actor].hand.some((card) => {
-    const definition = CARD_DEFINITIONS[card.cardId];
-    return definition && isCharacterPlayableAs(definition, action);
-  });
+  return state.players[actor].hand.some((card) =>
+    getCardPlayModes(state, actor, card).includes("action")
+  );
 }
 
 function hasNoCharacterStats(definition: CardDefinition): boolean {
   if (getCardKind(definition) !== "character") return false;
   return ACTIONS.every((action) => getCharacterStat(definition, action) === null);
+}
+
+function canAddBlocker(state: MatchState, definition: CardDefinition): boolean {
+  if (state.court.blockers.length >= 3) return false;
+  return !state.court.blockers.some((play) => {
+    const played = getCardRulesDefinition(play.card.cardId);
+    return played?.name === definition.name;
+  });
 }
 
 function chooseAiDefense(
@@ -1321,7 +1426,7 @@ function chooseAiDefense(
   let bestReceive = -Infinity;
   let totalBlock = 0;
   for (const card of state.players[actor].hand) {
-    const definition = CARD_DEFINITIONS[card.cardId];
+    const definition = getCardRulesDefinition(card.cardId);
     if (!definition) continue;
     const receive = getCharacterStat(definition, "receive");
     const block = getCharacterStat(definition, "block");
@@ -1344,7 +1449,7 @@ function commandPower(
   action: CharacterAction,
 ): number {
   const card = state.players[actor].hand.find((candidate) => candidate.uid === command.uid);
-  const definition = card ? CARD_DEFINITIONS[card.cardId] : undefined;
+  const definition = card ? getCardRulesDefinition(card.cardId) : undefined;
   const stat = definition ? getCharacterStat(definition, action) : null;
   return stat === null ? -Infinity : stat + state.bonuses[actor][action];
 }
@@ -1436,6 +1541,16 @@ function otherPlayer(player: PlayerKey): PlayerKey {
   return player === "p1" ? "p2" : "p1";
 }
 
+function gutsFor(court: CourtState, action: CharacterAction): CardInstance[] {
+  switch (action) {
+    case "serve": return court.serveGuts;
+    case "receive": return court.receiveGuts;
+    case "toss": return court.tossGuts;
+    case "attack": return court.attackGuts;
+    case "block": return court.blockGuts;
+  }
+}
+
 function rulesIdentity(definition: CardDefinition): string {
   return definition.cardNo?.trim() || definition.id;
 }
@@ -1461,11 +1576,16 @@ function cloneMatch(state: MatchState): MatchState {
     },
     court: {
       serve: cloneCourtPlay(state.court.serve),
+      serveGuts: state.court.serveGuts.map(cloneCard),
       receive: cloneCourtPlay(state.court.receive),
+      receiveGuts: state.court.receiveGuts.map(cloneCard),
       toss: cloneCourtPlay(state.court.toss),
+      tossGuts: state.court.tossGuts.map(cloneCard),
       set: cloneCourtPlay(state.court.set),
       attack: cloneCourtPlay(state.court.attack),
+      attackGuts: state.court.attackGuts.map(cloneCard),
       block: cloneCourtPlay(state.court.block),
+      blockGuts: state.court.blockGuts.map(cloneCard),
       blockers: state.court.blockers.map((play) => cloneCourtPlay(play)!),
     },
     pending: { ...state.pending },
@@ -1476,6 +1596,7 @@ function cloneMatch(state: MatchState): MatchState {
           remainingEffects: state.pendingChoice.remainingEffects.map(cloneEffect),
         }
       : null,
+    mulligan: { ...state.mulligan },
     bonuses: {
       p1: { ...state.bonuses.p1 },
       p2: { ...state.bonuses.p2 },

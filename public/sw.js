@@ -1,5 +1,10 @@
-const CACHE_NAME = "haikyu-card-arena-v2-vobaco-break";
-const APP_SHELL = ["/", "/manifest.webmanifest"];
+const CACHE_NAME = "haikyu-card-arena-v3-vobaco-break";
+const scopeUrl = new URL(self.registration.scope);
+const scopePath = scopeUrl.pathname;
+const APP_SHELL = [
+  scopePath,
+  new URL("manifest.webmanifest", self.registration.scope).pathname,
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -25,7 +30,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).pathname.startsWith("/api/")) {
+  const apiPath = new URL("api/", self.registration.scope).pathname;
+  if (request.method !== "GET" || new URL(request.url).pathname.startsWith(apiPath)) {
     return;
   }
 
@@ -36,6 +42,6 @@ self.addEventListener("fetch", (event) => {
         caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
         return response;
       })
-      .catch(() => caches.match(request).then((cached) => cached || caches.match("/")))
+      .catch(() => caches.match(request).then((cached) => cached || caches.match(scopePath)))
   );
 });

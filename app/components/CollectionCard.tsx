@@ -1,6 +1,6 @@
 "use client";
 
-import type { CardDefinition } from "../game-data";
+import { publicAssetPath, type CardDefinition } from "../game-data";
 
 const statText = (value: number | null) => value === null ? "—" : String(value);
 
@@ -18,7 +18,7 @@ export function CollectionCard({
   return (
     <article className={"collection-card" + (count ? " is-selected" : "")}>
       <div className="collection-image">
-        <img src={card.file} alt={"การ์ด " + card.nameJa} loading="lazy" />
+        <img src={publicAssetPath(card.file)} alt={"การ์ด " + card.nameJa} loading="lazy" />
         <span className={"type-chip type-chip--" + card.kind}>
           {card.kind === "character" ? "ตัวละคร" : "อีเวนต์"}
         </span>

@@ -51,6 +51,15 @@ assert.ok(allDashCharacter, "catalog needs one all-dash CHARACTER support");
 
 const characterId = allActionCharacter.id;
 const eventId = eventCard.id;
+const alternateBlockCharacter = definitions.find((card) =>
+  getCardKind(card) === "character" &&
+  card.name !== allActionCharacter.name &&
+  getCharacterStat(card, "block") !== null &&
+  getCharacterStat(card, "block") + getCharacterStat(allActionCharacter, "block") >=
+    getCharacterStat(allActionCharacter, "serve")
+);
+
+assert.ok(alternateBlockCharacter, "catalog needs a distinct legal blocker");
 
 function deck(eventCount = 0) {
   return [
@@ -60,7 +69,10 @@ function deck(eventCount = 0) {
 }
 
 function match(seed = 77) {
-  return createMatch(deck(), deck(), { seed, p1Name: "P1", p2Name: "P2" });
+  let state = createMatch(deck(), deck(), { seed, p1Name: "P1", p2Name: "P2" });
+  state = applyCommand(state, state.activePlayer, { type: "mulligan", cardUids: [] });
+  state = applyCommand(state, state.activePlayer, { type: "mulligan", cardUids: [] });
+  return state;
 }
 
 function other(player) {
@@ -109,6 +121,23 @@ test("setup reserves two face-down Set Cards and draws six", () => {
   assert.equal(p1View.players.p2.hiddenSetCardCount, 2);
   assert.equal(p1View.players.p2.hand.length, 0);
   assert.equal(p1View.players.p2.hiddenHandCount, 6);
+});
+
+test("opening Mulligan happens before Set Cards and restores a six-card hand", () => {
+  let state = createMatch(deck(), deck(), { seed: 89, p1Name: "P1", p2Name: "P2" });
+  const first = state.activePlayer;
+  assert.equal(state.phase, "mulligan");
+  assert.equal(state.players.p1.setCards.length, 0);
+  const selected = state.players[first].hand[0];
+  state = applyCommand(state, first, { type: "mulligan", cardUids: [selected.uid] });
+  assert.equal(state.players[first].hand.length, 6);
+  state = applyCommand(state, state.activePlayer, { type: "mulligan", cardUids: [] });
+  assert.equal(state.phase, "serve");
+  for (const player of ["p1", "p2"]) {
+    assert.equal(state.players[player].setCards.length, 2);
+    assert.equal(state.players[player].hand.length, 6);
+    assert.equal(state.players[player].deck.length, 32);
+  }
 });
 
 test("null is illegal while numeric zero is a legal CHARACTER stat", () => {
@@ -183,11 +212,13 @@ test("Block route combines blockers; a successful Block continues the rally at p
   assert.equal(state.players[defender].hand.length, 6, "Block route does not draw");
 
   state = playFirstAction(state, defender);
-  state = playFirstAction(state, defender);
+  const sideBlocker = inject(state, defender, alternateBlockCharacter);
+  state = playCard(state, defender, sideBlocker.uid, "action");
   assert.equal(state.court.blockers.length, 2);
   assert.equal(
     state.pending.blockPower,
-    getCharacterStat(allActionCharacter, "block") * 2,
+    getCharacterStat(allActionCharacter, "block") +
+      getCharacterStat(alternateBlockCharacter, "block"),
   );
   state = finishBlock(state, defender);
 
@@ -196,8 +227,21 @@ test("Block route combines blockers; a successful Block continues the rally at p
   assert.equal(state.pending.offensePlayer, defender);
   assert.equal(state.pending.offensePower, 0);
   assert.equal(state.court.blockers.length, 0);
+  assert.equal(state.court.block?.card.cardId, characterId, "center blocker remains on court");
   assert.equal(state.players[defender].setsWon, 0);
   assert.equal(state.players[originalServer].lostSets, 0);
+});
+
+test("Block selection limits one play to distinct character names", () => {
+  let state = match(55);
+  const server = state.server;
+  const defender = other(server);
+  state = playFirstAction(state, server);
+  state = chooseDefense(state, defender, "block");
+  state = playFirstAction(state, defender);
+  const duplicate = state.players[defender].hand.find((card) => card.cardId === characterId);
+  assert.ok(duplicate);
+  assert.equal(getCardPlayModes(state, defender, duplicate).includes("action"), false);
 });
 
 test("Block cannot be committed with zero blockers; pass records Lost", () => {
@@ -280,6 +324,17 @@ test("all-dash CHARACTER with timing can be used from hand into Event Area", () 
   const next = playCard(state, actor, card.uid, "event");
   assert.ok(next.players[actor].eventArea.some((item) => item.uid === card.uid));
   assert.equal(next.phase, state.phase);
+});
+
+test("power modifiers may reduce a legal stat below zero", () => {
+  let state = match(19);
+  const actor = state.activePlayer;
+  state = applyEffectSpec(state, actor, { op: "modifyPower", stat: "serve", amount: -10 });
+  state = playFirstAction(state, actor);
+  assert.equal(
+    state.pending.servePower,
+    getCharacterStat(allActionCharacter, "serve") - 10,
+  );
 });
 
 test("simple effectSpec supports draw, power modifier, choice, and safe unknown op", () => {

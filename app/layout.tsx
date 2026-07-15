@@ -1,19 +1,10 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import "./globals.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const requestHeaders = await headers();
-  const host =
-    requestHeaders.get("x-forwarded-host") ??
-    requestHeaders.get("host") ??
-    "localhost:3001";
-  const protocol =
-    requestHeaders.get("x-forwarded-proto") ??
-    (host.startsWith("localhost") ? "http" : "https");
+export const dynamic = "force-static";
 
-  return {
-  metadataBase: new URL(`${protocol}://${host}`),
+export const metadata: Metadata = {
+  metadataBase: new URL("https://ernestyy52.github.io/Haikyuu-Vaboca/"),
   title: {
     default: "HAIKYU CARD ARENA",
     template: "%s | HAIKYU CARD ARENA",
@@ -21,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   description:
     "จัดเด็ค เลือกคู่แข่ง AI หรือสร้างห้องแข่งกับผู้เล่นออนไลน์บนมือถือ",
   applicationName: "HAIKYU CARD ARENA",
-  manifest: "/manifest.webmanifest",
+  manifest: "./manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
@@ -38,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     locale: "th_TH",
     images: [
       {
-        url: "/og.png",
+        url: "./og.png",
         width: 1200,
         height: 630,
         alt: "HAIKYU CARD ARENA — จัดเด็ค ท้าดวล ชนะทุกแต้ม",
@@ -50,10 +41,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: "HAIKYU CARD ARENA",
     description:
       "จัดเด็ค เลือกคู่แข่ง AI หรือสร้างห้องแข่งกับผู้เล่นออนไลน์บนมือถือ",
-    images: ["/og.png"],
+    images: ["./og.png"],
   },
-  };
-}
+};
 
 export default function RootLayout({
   children,

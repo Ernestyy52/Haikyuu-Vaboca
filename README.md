@@ -1,6 +1,22 @@
-# vinext-starter
+# Haikyuu!! Vobaca!! BREAK — Card Arena
 
-A clean full-stack starter running on
+เว็บเกมการ์ด Haikyuu!! Vobaca!! BREAK สำหรับจัดเด็ค, เล่นกับ AI และเล่นออนไลน์แบบห้องส่วนตัว
+
+## ตรวจสอบกติกาและการ์ด
+
+- [รายงานตรวจสอบกติกา/ประเภทการ์ดภาษาไทย](docs/RULES_AND_CATALOG_AUDIT_TH.md)
+- Catalog ปัจจุบันมีภาพการ์ดทางการ 385 ภาพ: CHARACTER 310 ภาพ และ EVENT 75 ภาพ
+
+## Social lobby and deployment
+
+- [Initial project audit](docs/INITIAL_GAME_AUDIT.md)
+- [GitHub Pages setup](docs/GITHUB_PAGES_SETUP.md)
+- [Supabase multiplayer setup](docs/SUPABASE_MULTIPLAYER_SETUP.md)
+- [Security model](docs/SECURITY_NOTES.md)
+- [QA report](docs/QA_REPORT.md)
+
+
+แอปทำงานบน
 [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
 Drizzle support.
 
