@@ -1,6 +1,6 @@
 "use client";
 
-import { CARDS, DECK_SIZE, type Screen } from "../game-data";
+import { CARDS, DECK_SIZE, publicAssetPath, type Screen } from "../game-data";
 
 export interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -35,6 +35,9 @@ export function HomeScreen({
             <button className="button button--primary button--large" onClick={() => onNavigate("play")}>
               เริ่มการแข่งขัน <span>→</span>
             </button>
+            <button className="button button--ghost button--large" onClick={() => onNavigate("social")}>
+              Social Lobby
+            </button>
             <button className="button button--ghost button--large" onClick={() => onNavigate("decks")}>
               จัดเด็ค {deck.length}/{DECK_SIZE}
             </button>
@@ -55,7 +58,7 @@ export function HomeScreen({
           <div className="court-disc"><span>ARENA</span></div>
           {showcase.map((card, index) => (
             <figure className={"hero-card hero-card--" + (index + 1)} key={card.id}>
-              <img src={card.file} alt={card.name} />
+              <img src={publicAssetPath(card.file)} alt={card.name} />
             </figure>
           ))}
           <div className="hero-score"><span>MATCH POINT</span><b>06 : 05</b></div>

@@ -31,6 +31,8 @@ export function PlayerHand({
   }>({ choiceId: "", uids: [] });
   const selected =
     choice && selection.choiceId === choice.id ? selection.uids : [];
+  const [mulliganUids, setMulliganUids] = useState<string[]>([]);
+  const isMulligan = state.phase === "mulligan" && myTurn;
 
   if (choice) {
     const source =
@@ -107,12 +109,22 @@ export function PlayerHand({
       <div className="hand-scroll" role="list" aria-label="การ์ดในมือ">
         {hand.map((instance, index) => {
           const card = cardForInstance(instance);
-          const canPlay = myTurn && legalCard(match, playerKey, instance);
+          const canPlay = myTurn && (isMulligan || legalCard(match, playerKey, instance));
           return (
             <button
-              className={"hand-card" + (canPlay ? " can-play" : "")}
+              className={"hand-card" + (canPlay ? " can-play" : "") + (mulliganUids.includes(instance.uid) ? " is-selected" : "")}
               key={instance.uid}
-              onClick={() => canPlay && onCommand({ type: "playCard", uid: instance.uid })}
+              onClick={() => {
+                if (isMulligan) {
+                  setMulliganUids((current) =>
+                    current.includes(instance.uid)
+                      ? current.filter((uid) => uid !== instance.uid)
+                      : [...current, instance.uid]
+                  );
+                  return;
+                }
+                if (canPlay) onCommand({ type: "playCard", uid: instance.uid });
+              }}
               disabled={!canPlay}
               style={{ "--order": index } as CSSProperties}
               role="listitem"
@@ -125,6 +137,11 @@ export function PlayerHand({
           );
         })}
       </div>
+      {isMulligan ? (
+        <button className="choice-confirm" onClick={() => onCommand({ type: "mulligan", cardUids: mulliganUids })}>
+          ยืนยันมือเริ่มต้น ({mulliganUids.length} ใบที่เปลี่ยน)
+        </button>
+      ) : null}
     </section>
   );
 }

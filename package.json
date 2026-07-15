@@ -8,8 +8,10 @@
   "scripts": {
     "dev": "vinext dev",
     "build": "vinext build",
+    "build:pages": "node scripts/build-github-pages.mjs",
     "start": "vinext start",
     "test": "npm run build && node --test --experimental-test-isolation=none tests/game-engine.test.mjs tests/rendered-html.test.mjs",
+    "test:pages": "node --test tests/github-pages.test.mjs",
     "test:engine": "node --test --experimental-test-isolation=none tests/game-engine.test.mjs",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate"

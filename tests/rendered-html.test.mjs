@@ -15,11 +15,11 @@ test("production build and mobile app metadata are present", async () => {
 
   assert.match(layout, /<html lang="th">/);
   assert.match(layout, /HAIKYU CARD ARENA/);
-  assert.match(layout, /manifest:\s*"\/manifest\.webmanifest"/);
+  assert.match(layout, /manifest:\s*"\.\/manifest\.webmanifest"/);
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.start_url, "/");
-  assert.equal(manifest.scope, "/");
-  assert.match(serviceWorker, /haikyu-card-arena-v2/);
+  assert.equal(manifest.start_url, "./");
+  assert.equal(manifest.scope, "./");
+  assert.match(serviceWorker, /haikyu-card-arena-v3/);
 });
 
 test("catalog build contains every audited Vobaca image and no starter preview", async () => {
@@ -45,4 +45,6 @@ test("catalog build contains every audited Vobaca image and no starter preview",
 
   await assert.rejects(access(new URL("../app/_sites-preview/", import.meta.url)));
   await access(root);
+  assert.match(appSource, /SocialLobby/);
+  assert.match(appSource, /screen === "social"/);
 });

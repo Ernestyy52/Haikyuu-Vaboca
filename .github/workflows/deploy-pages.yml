@@ -1,0 +1,56 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: github-pages-branch
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Verify game rules and production build
+        run: npm test
+      - name: Build GitHub Pages artifact
+        run: npm run build:pages
+      - name: Verify GitHub Pages artifact
+        run: npm run test:pages
+      - name: Publish static site to gh-pages branch
+        env:
+          PAGES_DIR: ${{ github.workspace }}/.gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/gh-pages; then
+            git fetch origin gh-pages
+            git worktree add "$PAGES_DIR" origin/gh-pages
+          else
+            git worktree add --detach "$PAGES_DIR"
+            git -C "$PAGES_DIR" switch --orphan gh-pages
+          fi
+          git -C "$PAGES_DIR" rm -r --ignore-unmatch .
+          cp -a dist/pages/. "$PAGES_DIR"/
+          touch "$PAGES_DIR/.nojekyll"
+          git -C "$PAGES_DIR" add --all
+          if ! git -C "$PAGES_DIR" diff --cached --quiet; then
+            git -C "$PAGES_DIR" commit -m "Deploy GitHub Pages"
+            git -C "$PAGES_DIR" push origin HEAD:gh-pages
+          fi

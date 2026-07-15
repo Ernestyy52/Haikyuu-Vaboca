@@ -1,4 +1,4 @@
-import { cardForInstance } from "../game-data";
+import { cardForInstance, publicAssetPath } from "../game-data";
 import { AppMark } from "./Shell";
 
 export function MatchCard({
@@ -20,7 +20,7 @@ export function MatchCard({
     <div
       className={"match-card" + (compact ? " match-card--compact" : "")}
     >
-      <img src={card.file} alt={card.name} />
+      <img src={publicAssetPath(card.file)} alt={card.name} />
       <span>{card.name}</span>
     </div>
   );
