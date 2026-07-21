@@ -885,6 +885,14 @@ function playCharacterAction(
     state.court.block = play;
     state.pending.blockPower += power;
   } else {
+    // A new play supersedes whatever occupied this court slot from the previous
+    // exchange (e.g. the counter-rally's receive replaces the old receive). The
+    // superseded card is spent and returns to its owner's discard; leaving it
+    // orphaned would silently remove a card from the game (card conservation).
+    const superseded = state.court[action];
+    if (superseded && superseded.card.uid !== card.uid) {
+      state.players[superseded.player].discard.push(superseded.card);
+    }
     state.court[action] = play;
     if (action === "toss") state.court.set = play;
   }

@@ -120,8 +120,62 @@ static SPA build** that renders the *existing* `<Home/>` client app unchanged
 
 ### No gameplay behavior changed. Engine untouched.
 
+### Next → Phase 2 (done below)
+
+---
+
+## PHASE 2 — Official Core Rules and State Machine — COMPLETE
+
+### Approach
+
+The existing engine (`lib/game-engine.ts`) already had the canonical command API
+(`getLegalCommands`/`applyCommand`), a seeded xorshift RNG, `cardNo` rules
+identity, null-stat/zero-stat handling, and `sanitizeMatchForPlayer`. So Phase 2
+**proved** correctness with a simulation gate + invariants rather than rewriting —
+and the gate immediately surfaced one real bug.
+
+### Bug found and fixed (via the simulation gate)
+
+**Card loss on counter-rally.** `playCharacterAction` did `state.court[action] = play`
+without discarding the card it replaced. When a counter-rally's receive/toss/attack
+overwrote the previous exchange's play, that spent card vanished from the game
+(conservation dropped to 39). Fix: a superseded court play now returns to its
+owner's discard. A card disappearing is invalid under any ruleset, so this is a
+pure correctness fix (whether spent cards should *stack* is a Phase 3 question).
+
+### Changed
+
+- `lib/game-engine.ts` — discard superseded court plays (only gameplay change).
+- `tests/invariants.mjs` — shared invariant checks (conservation, no dup uid, phase/status coupling, valid active player, finished⇒winner).
+- `tests/simulation.test.mjs` — 1,000 seeded auto-played matches (5,000 via `test:sim`), invariants after every command, 20k-step loop cap, dead-end detection, reproducible seeds; plus a hidden-info leak test.
+- `tests/rules-invariants.test.mjs` — 7 illegal-move / transition / conservation-regression tests.
+- `package.json` — new tests added to the `test` gate; added `test:sim`.
+- `docs/CORE_STATE_MACHINE.md` — phase table, mermaid transition diagram, invariants, determinism, and the negative-power / stacking decisions carried to Phase 3.
+
+### Verification (real results)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS (0 errors) |
+| `npm test` | PASS 24/24 (incl. 1,000-match simulation gate) |
+| `npm run test:sim` (5,000 matches) | PASS — steps min 7 / avg ~56 / max 131, all finish, invariants intact |
+| `npm run build:pages` + `npm run test:pages` | PASS 14/14 (engine fix ships cleanly to static build) |
+
+### Draft PR #1
+
+No core fixes needed porting — the bug found here was original to `main` and
+fixed directly. No Social code touched.
+
+### Known limitations / backlog for Phase 3
+
+- Power clamped at ≥ 0; revisit "negative power not clamped" only with official-rules evidence.
+- Superseded plays discarded (not stacked) — reconsider under the effect/"Guts" engine.
+- Effect vocabulary is minimal (draw/discard/recover/modifyPower/sequence/conditional); keyword resolvers (Doshat, One Touch, Feint, Block Out, A Pass, Two/Back Attack) are Phase 3.
+- AI heuristics untouched (Phase 4).
+
 ### Next
 
 ```text
-Read Phase 2 and PHASE_STATUS. Ultrathink about the official state machine, then implement core rules and invariants only. Manually port only proven core fixes from Draft PR #1. Add 1,000 seeded simulations. Test, commit, stop.
+Read Phase 3 and PHASE_STATUS. Build a typed effect resolver and generated support matrix. Verified Mode must contain no silent unsupported effects. Prefer a correct curated pool over guessed coverage. Test, commit, stop.
 ```
