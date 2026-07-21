@@ -450,8 +450,32 @@ Cannot verify `https://ernestyy52.github.io/Haikyuu-Vaboca/` (HTTP 200, CSS/JS/
 cards, Home/Tutorial/Deck/Match, deep-link refresh, PWA) until the deploy runs.
 Use the manual smoke checklist in `docs/RELEASE_CHECKLIST.md` after deploy.
 
-### Next
+### Next → Phase 9 (done below)
 
-```text
-Read Phase 9 and PHASE_STATUS. Write FUTURE_ONLINE_ARCHITECTURE.md only. Do not implement, merge, expose, or enable Social Lobby/PvP. Commit documentation and stop.
-```
+---
+
+## PHASE 9 — Future Online Architecture (documentation only) — COMPLETE
+
+### Changed
+
+- `docs/FUTURE_ONLINE_ARCHITECTURE.md` — the single allowed deliverable. Covers: Pages = client hosting only, external authoritative backend, identity/profile/deck ownership, presence, map zones, 8-bit avatar state, movement snapshots + interpolation, collision authority, nearby interaction, friend/challenge lifecycle, authoritative match room, reconnect/resume, anti-cheat, moderation/rate limits, migration path from the D1 room API, what to reuse vs rewrite from Draft PR #1, and phased backend choices with cost tradeoffs.
+
+### Forbidden actions — none taken
+
+No Draft PR #1 merge, no SocialLobby route, no Supabase/credentials, no realtime
+networking, no change to the v1 release. Documentation only.
+
+### Verification
+
+No code changed; the full gate from Phase 7/8 remains valid (lint 0 · tsc clean ·
+`npm test` 64/64 · `test:sim` 5,000 · `test:pages` 14/14).
+
+---
+
+## ALL PHASES 0–9 COMPLETE
+
+Remaining outward actions are the user's (Phase 8): `git push` the feature branch,
+open the PR (`docs/PR_BODY.md`), set Pages source to GitHub Actions, merge to
+`main`, tag `v1.0.0-pages`, then run the manual smoke checklist against the live
+URL. Everything else — the complete, tested, static single-player game — is done
+on `feature/core-game-v1-pages`.
