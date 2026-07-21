@@ -174,8 +174,62 @@ fixed directly. No Social code touched.
 - Effect vocabulary is minimal (draw/discard/recover/modifyPower/sequence/conditional); keyword resolvers (Doshat, One Touch, Feint, Block Out, A Pass, Two/Back Attack) are Phase 3.
 - AI heuristics untouched (Phase 4).
 
+### Next → Phase 3 (done below)
+
+---
+
+## PHASE 3 — Effect Engine and Verified Card Pool — COMPLETE
+
+### Honest finding (drove every decision)
+
+Of 385 cards: **129 vanilla** (no ability), **43** with an `effectSpec`, **213**
+with ability text but no spec. Guts (ガッツ) appears **331×** — a pervasive,
+unmodeled resource system — and the 43 specs are **approximations** (e.g.
+`HV-D01-011` drops its "if receive ≤4, +more" clause and Guts gate). No reliable
+rules exist in-repo for Guts or the named keywords, so implementing them would be
+guessing. Per the phase mandate (*correctness > coverage, don't guess*), only the
+129 provably-correct vanilla cards are Verified.
+
+### Verified Mode guarantee
+
+The Verified Card Pool = the 129 pure-stat characters. **A Verified deck triggers
+zero effect resolution**, so no silent/partial/approximate effect can ever alter a
+Verified match. Everything else stays playable in Sandbox.
+
+### Changed
+
+- `lib/game-engine.ts` — typed effect vocabulary (`SUPPORTED_EFFECT_OPS` / `PLANNED_EFFECT_OPS`); `getCardSupport`, `VERIFIED_CARD_POOL`, `isCardVerified`; `cardHasEffectText`/`cardHasEffectSpec`; `validateDeck(..., { verified })` rejecting unverified cards. Extended `CardDefinition` with source-text fields.
+- `scripts/build-support-matrix.mjs` → `docs/CARD_SUPPORT_MATRIX.json` (per-card verified status + reason; `npm run matrix`).
+- `lib/starter-decks.ts` — 6 Verified starter decks with guaranteed action coverage (All Court / Serve Pressure / Receive Wall / Attack Rush / Block Fortress / Toss Control).
+- `tests/effects.test.mjs` (10 resolver unit + integration tests), `tests/verified-pool.test.mjs` (pool integrity, verified-deck validation, matrix sync, starter validity + 36-matchup playability).
+- `docs/EFFECT_ENGINE_REPORT.md` — verified counts, unsupported reasons, backlog.
+- `package.json` (tests + `matrix`), `tsconfig.json` (`allowImportingTsExtensions`).
+
+### Verification (real results)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS (0 errors) |
+| `npm test` | PASS **40/40** (incl. 1,000-match sim, all resolvers, 36 starter matchups) |
+| `npm run matrix` | 129/385 verified — vanilla 129, partial-spec 43, guts 93, unmodeled 120 |
+| `build:pages` + `test:pages` | PASS 14/14 |
+
+### Release-rule status
+
+- Verified Mode has no unsupported/no-op effects ✅ (zero effects run)
+- All starter decks playable to completion ✅ (proven)
+- Cards outside the pool are flagged (`isCardVerified`, matrix) and rejected from Verified decks ✅
+- Sandbox separation: data layer ready; **UI badges + sandbox toggle are Phase 5/6** (deck builder not yet wired).
+
+### Known limitations / backlog
+
+- Guts system, conditional/threshold clauses, and named keyword resolvers (Doshat/One Touch/etc.) all await official rules evidence — intentionally not implemented.
+- 256 cards remain Sandbox-only until then.
+- UI surfacing of verified/sandbox is Phase 5/6.
+
 ### Next
 
 ```text
-Read Phase 3 and PHASE_STATUS. Build a typed effect resolver and generated support matrix. Verified Mode must contain no silent unsupported effects. Prefer a correct curated pool over guessed coverage. Test, commit, stop.
+Read Phase 4 and PHASE_STATUS. Complete AI, save/resume, rematch, and full match loop using the same legal command API. Prove no hidden-information cheating. Test, commit, stop.
 ```

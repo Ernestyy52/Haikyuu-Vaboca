@@ -60,6 +60,12 @@ export interface CardDefinition {
   effectSpec?: EffectSpec | EffectSpec[] | null;
   copies?: number;
   effectThai?: string;
+  /** Official rules text (Japanese) and localized copies, used only to detect
+   *  whether a card carries a special ability that the engine must model. */
+  effectSourceJa?: string;
+  effectPlainThai?: string;
+  translationStatus?: string;
+  automationLevel?: string;
 }
 
 export interface CardInstance {
@@ -352,21 +358,172 @@ export function isCharacterPlayableAs(
     getCharacterStat(definition, action) !== null;
 }
 
-export function validateDeck(player: PlayerKey, ids: readonly string[]): void {
+export interface ValidateDeckOptions {
+  /** Verified Match: reject any card whose full behavior is not modeled. */
+  verified?: boolean;
+}
+
+export function validateDeck(
+  player: PlayerKey,
+  ids: readonly string[],
+  options: ValidateDeckOptions = {},
+): void {
   if (ids.length !== MATCH_RULES.deckSize) {
     throw new GameRuleError(`เด็ค ${player} ต้องมี ${MATCH_RULES.deckSize} ใบพอดี`);
   }
   let eventCount = 0;
+  const unverified: string[] = [];
   for (const id of ids) {
     const definition = CARD_DEFINITIONS[id];
     if (!definition) throw new GameRuleError(`ไม่พบข้อมูลการ์ด ${id}`);
     if (getCardKind(definition) === "event") eventCount += 1;
+    if (options.verified && !isCardVerified(id)) {
+      unverified.push(getCardRulesIdentity(definition));
+    }
   }
   if (eventCount > MATCH_RULES.eventLimit) {
     throw new GameRuleError(
       `เด็ค ${player} มี Event ได้ไม่เกิน ${MATCH_RULES.eventLimit} ใบ`,
     );
   }
+  if (unverified.length > 0) {
+    const shown = [...new Set(unverified)].slice(0, 5).join(", ");
+    throw new GameRuleError(
+      `เด็ค ${player} มีการ์ดที่ยังไม่รองรับใน Verified Match: ${shown}`,
+    );
+  }
+}
+
+// --- Typed effect vocabulary -------------------------------------------------
+//
+// Operations the resolution queue (applyEffectQueue) actually models today.
+// A card is only "verified" if it needs none of the PLANNED ops below and has
+// no unmodeled rules text. Unknown/planned ops resolve as a logged safe no-op
+// and can never be used in Verified Mode.
+export const SUPPORTED_EFFECT_OPS: readonly string[] = Object.freeze([
+  "sequence",
+  "draw",
+  "drawcards",
+  "modifypower",
+  "addpower",
+  "bonus",
+  "discard",
+  "discardcards",
+  "recover",
+  "recoverfromdiscard",
+  "returnfromdiscard",
+  "movecard",
+]);
+
+// Vocabulary the effect DSL reserves but does NOT resolve yet. Present so the
+// support matrix and backlog stay honest instead of silently no-op.
+export const PLANNED_EFFECT_OPS: readonly string[] = Object.freeze([
+  "reveal",
+  "search",
+  "reorder",
+  "chooseTarget",
+  "delayed",
+  "passive",
+  "replacement",
+  "guts",
+  "payGuts",
+  "courtManipulation",
+]);
+
+const GUTS_TEXT = /ガッツ|กัตส์/;
+const TRIVIAL_EFFECT_TEXT = new Set([
+  "",
+  "-",
+  "—",
+  "ー",
+  "なし",
+  "–",
+  "ไม่มีเอฟเฟกต์เพิ่มเติม",
+]);
+
+/** The Japanese source text is authoritative; a dash there means no ability,
+ *  regardless of localized placeholder copies. Localized text is consulted only
+ *  when the source is absent entirely. */
+function effectText(definition: CardDefinition): string {
+  const ja = (definition.effectSourceJa ?? "").trim();
+  if (ja.length > 0) return TRIVIAL_EFFECT_TEXT.has(ja) ? "" : ja;
+  const localized = (definition.effectThai ?? definition.effectPlainThai ?? "").trim();
+  return localized.length > 0 && !TRIVIAL_EFFECT_TEXT.has(localized) ? localized : "";
+}
+
+export function cardHasEffectText(definition: CardDefinition): boolean {
+  return effectText(definition).length > 0;
+}
+
+export function cardHasEffectSpec(definition: CardDefinition): boolean {
+  const spec = definition.effectSpec;
+  if (!spec) return false;
+  return Array.isArray(spec) ? spec.length > 0 : Object.keys(spec).length > 0;
+}
+
+export type CardSupportReason =
+  | "vanilla-core-rules"
+  | "partial-effect-spec"
+  | "guts-required"
+  | "unmodeled-effect-text";
+
+export interface CardSupport {
+  cardId: string;
+  cardNo: string;
+  kind: CardKind;
+  verified: boolean;
+  reason: CardSupportReason;
+  hasEffectText: boolean;
+  hasEffectSpec: boolean;
+}
+
+/**
+ * A card is Verified only when its complete behavior is guaranteed correct:
+ * pure stats with no special ability text and no effectSpec. Cards with an
+ * effectSpec are excluded because current specs approximate the official text
+ * (they drop Guts payment and conditional clauses), and text-only cards are
+ * unmodeled silent no-ops. Correctness of Verified Mode outranks coverage.
+ */
+export function getCardSupport(cardId: string): CardSupport {
+  const definition = CARD_DEFINITIONS[cardId];
+  if (!definition) {
+    return {
+      cardId,
+      cardNo: cardId,
+      kind: "character",
+      verified: false,
+      reason: "unmodeled-effect-text",
+      hasEffectText: false,
+      hasEffectSpec: false,
+    };
+  }
+  const hasText = cardHasEffectText(definition);
+  const hasSpec = cardHasEffectSpec(definition);
+  const verified = !hasText && !hasSpec;
+  let reason: CardSupportReason;
+  if (verified) reason = "vanilla-core-rules";
+  else if (hasSpec) reason = "partial-effect-spec";
+  else if (GUTS_TEXT.test(effectText(definition))) reason = "guts-required";
+  else reason = "unmodeled-effect-text";
+  return {
+    cardId,
+    cardNo: getCardRulesIdentity(definition),
+    kind: getCardKind(definition),
+    verified,
+    reason,
+    hasEffectText: hasText,
+    hasEffectSpec: hasSpec,
+  };
+}
+
+export const VERIFIED_CARD_POOL: ReadonlySet<string> = Object.freeze(
+  new Set(
+    Object.keys(CARD_DEFINITIONS).filter((cardId) => getCardSupport(cardId).verified),
+  ),
+) as ReadonlySet<string>;
+
+export function isCardVerified(cardId: string): boolean {
+  return VERIFIED_CARD_POOL.has(cardId);
 }
 
 export function createMatch(
