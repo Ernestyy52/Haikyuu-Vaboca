@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   applyCommand,
   chooseAiCommand,
@@ -67,6 +67,9 @@ function App() {
   const [installPrompt, setInstallPrompt] =
     useState<InstallPromptEvent | null>(null);
   const [toast, setToast] = useState("");
+  // Tracks whether a match has existed this session, so the persist effect never
+  // deletes the saved match on the initial render (before resume hydrates it).
+  const hadMatchRef = useRef(false);
 
   useEffect(() => {
     try {
@@ -143,6 +146,7 @@ function App() {
     if (onlineRoom) return;
     try {
       if (match && matchConfig) {
+        hadMatchRef.current = true;
         localStorage.setItem(
           STORAGE_KEYS.match,
           serializeMatch({
@@ -155,7 +159,9 @@ function App() {
             match,
           })
         );
-      } else if (!match) {
+      } else if (!match && hadMatchRef.current) {
+        // Only clear the save after a match has actually ended/left this session,
+        // never on the initial render before resume runs.
         localStorage.removeItem(STORAGE_KEYS.match);
       }
     } catch {
