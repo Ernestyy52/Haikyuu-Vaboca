@@ -8,6 +8,7 @@ import { OnlineSetup } from "./OnlineSetup";
 
 export function PlayScreen({
   deck, deckName, onStartAi, onCreateRoom, onJoinRoom, busy, error,
+  onlineEnabled = true,
 }: {
   deck: string[];
   deckName: string;
@@ -16,6 +17,7 @@ export function PlayScreen({
   onJoinRoom: (code: string, name: string) => void;
   busy: boolean;
   error: string;
+  onlineEnabled?: boolean;
 }) {
   const [mode, setMode] = useState<"ai" | "online">("ai");
   const [style, setStyle] = useState<AiStyle>("quick");
@@ -56,9 +58,15 @@ export function PlayScreen({
             <AiSetup style={style} setStyle={setStyle}
               difficulty={difficulty} setDifficulty={setDifficulty}
               onStart={() => onStartAi(style, difficulty)} />
-          ) : (
+          ) : onlineEnabled ? (
             <OnlineSetup busy={busy} error={error}
               onCreate={onCreateRoom} onJoin={onJoinRoom} />
+          ) : (
+            <section className="empty-state" aria-live="polite">
+              <AppMark />
+              <h2>โหมดออนไลน์ — เร็ว ๆ นี้</h2>
+              <p>ตอนนี้เล่นกับ AI ได้เต็มรูปแบบ ระบบแข่งออนไลน์กับผู้เล่นจริงกำลังพัฒนา</p>
+            </section>
           )}
         </section>
       )}

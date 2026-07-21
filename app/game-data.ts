@@ -1,6 +1,14 @@
 import cardsJson from "./data/cards.json";
 
-export type Screen = "home" | "decks" | "play" | "lobby" | "match";
+export type Screen =
+  | "home"
+  | "decks"
+  | "play"
+  | "lobby"
+  | "match"
+  | "tutorial"
+  | "collection"
+  | "settings";
 export type Filter = "all" | "character" | "event";
 export type Difficulty = "rookie" | "pro" | "champion";
 export type AiStyle = "quick" | "wall" | "serve" | "balance";

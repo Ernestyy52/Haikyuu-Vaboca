@@ -1,11 +1,12 @@
 "use client";
 
 import type { CardDefinition } from "../game-data";
+import { assetUrl } from "../asset-url";
 
 const statText = (value: number | null) => value === null ? "—" : String(value);
 
 export function CollectionCard({
-  card, count, max, deckFull, eventLimitReached, onChange,
+  card, count, max, deckFull, eventLimitReached, onChange, verified, blockAdd,
 }: {
   card: CardDefinition;
   count: number;
@@ -13,16 +14,28 @@ export function CollectionCard({
   deckFull: boolean;
   eventLimitReached: boolean;
   onChange: (delta: number) => void;
+  verified?: boolean;
+  blockAdd?: boolean;
 }) {
-  const cannotAdd = count >= max || deckFull || (card.kind === "event" && eventLimitReached);
+  const cannotAdd =
+    blockAdd || count >= max || deckFull || (card.kind === "event" && eventLimitReached);
   return (
     <article className={"collection-card" + (count ? " is-selected" : "")}>
       <div className="collection-image">
-        <img src={card.file} alt={"การ์ด " + card.nameJa} loading="lazy" />
+        <img src={assetUrl(card.file)} alt={"การ์ด " + card.nameJa} loading="lazy" />
         <span className={"type-chip type-chip--" + card.kind}>
           {card.kind === "character" ? "ตัวละคร" : "อีเวนต์"}
         </span>
-        <span className="verified-chip" title="ประเภทจากฐานข้อมูลทางการ">✓ ทางการ</span>
+        {verified !== undefined ? (
+          <span
+            className={"pool-badge " + (verified ? "pool-badge--verified" : "pool-badge--sandbox")}
+            title={verified ? "ใช้ใน Verified Match ได้" : "ใช้ได้เฉพาะ Sandbox"}
+          >
+            {verified ? "✓ Verified" : "Sandbox"}
+          </span>
+        ) : (
+          <span className="verified-chip" title="ประเภทจากฐานข้อมูลทางการ">✓ ทางการ</span>
+        )}
         {count ? <b className="copy-count">×{count}</b> : null}
       </div>
       <div className="collection-body">

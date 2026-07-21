@@ -44,6 +44,10 @@ export default defineConfig(async () => {
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
   return {
+    // Online rooms (Cloudflare D1) ship in this worker build. The static
+    // GitHub Pages build sets this to `false` (see vite.pages.config.ts) so the
+    // /api/rooms code is dead-code-eliminated from that bundle.
+    define: { __ONLINE_ENABLED__: "true" },
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,

@@ -3,15 +3,15 @@
   "short_name": "CARD ARENA",
   "description": "เกมการ์ดวอลเลย์บอล จัดเด็คแล้วแข่งกับ AI หรือผู้เล่นออนไลน์",
   "lang": "th",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#07111f",
   "theme_color": "#f26922",
   "categories": ["games", "entertainment"],
   "shortcuts": [
-    { "name": "เริ่มเล่น", "short_name": "เล่น", "url": "/?screen=play" },
-    { "name": "จัดเด็ค", "short_name": "เด็ค", "url": "/?screen=decks" }
+    { "name": "เริ่มเล่น", "short_name": "เล่น", "url": "./?screen=play" },
+    { "name": "จัดเด็ค", "short_name": "เด็ค", "url": "./?screen=decks" }
   ]
 }

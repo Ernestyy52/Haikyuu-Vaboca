@@ -1,0 +1,4483 @@
+{
+  "generatedBy": "scripts/build-support-matrix.mjs",
+  "rulesetVersion": "break-official-2026-07-15.2",
+  "catalogVersion": "catalog-g9d2vs",
+  "supportedOps": [
+    "sequence",
+    "draw",
+    "drawcards",
+    "modifypower",
+    "addpower",
+    "bonus",
+    "discard",
+    "discardcards",
+    "recover",
+    "recoverfromdiscard",
+    "returnfromdiscard",
+    "movecard"
+  ],
+  "plannedOps": [
+    "reveal",
+    "search",
+    "reorder",
+    "chooseTarget",
+    "delayed",
+    "passive",
+    "replacement",
+    "guts",
+    "payGuts",
+    "courtManipulation"
+  ],
+  "summary": {
+    "totalCards": 385,
+    "verified": 129,
+    "unverified": 256,
+    "verifiedCardNos": 123,
+    "byReason": {
+      "guts-required": 93,
+      "vanilla-core-rules": 129,
+      "unmodeled-effect-text": 120,
+      "partial-effect-spec": 43
+    }
+  },
+  "reasonLegend": {
+    "vanilla-core-rules": "Pure stats, no ability text or effectSpec — fully correct under core rules.",
+    "partial-effect-spec": "Has an effectSpec, but it approximates the official text (drops Guts payment / conditional clauses).",
+    "guts-required": "Ability text requires the unmodeled Guts (ガッツ) payment system.",
+    "unmodeled-effect-text": "Ability text describes an effect the engine does not yet resolve."
+  },
+  "cards": [
+    {
+      "cardId": "hv-d01-001-dp",
+      "cardNo": "HV-D01-001",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d01-002-dp",
+      "cardNo": "HV-D01-002",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d01-003-d",
+      "cardNo": "HV-D01-003",
+      "name": "Tsukishima Kei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d01-004-d",
+      "cardNo": "HV-D01-004",
+      "name": "Yamaguchi Tadashi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d01-005-d",
+      "cardNo": "HV-D01-005",
+      "name": "Nishinoya Yuu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d01-006-d",
+      "cardNo": "HV-D01-006",
+      "name": "Tanaka Ryuunosuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d01-007-d",
+      "cardNo": "HV-D01-007",
+      "name": "Ennoshita Chikara",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-d01-008-d",
+      "cardNo": "HV-D01-008",
+      "name": "Sawamura Daichi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d01-009-d",
+      "cardNo": "HV-D01-009",
+      "name": "Sugawara Koushi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d01-010-d",
+      "cardNo": "HV-D01-010",
+      "name": "Azumane Asahi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d01-011-d",
+      "cardNo": "HV-D01-011",
+      "name": "Bareeha!!! 常(Tsune)Ni上(Ue)O向(Mu)Kusupootsuda",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-d01-012-d",
+      "cardNo": "HV-D01-012",
+      "name": "Buroodo攻撃(Kougeki)",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-d02-001-d",
+      "cardNo": "HV-D02-001",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d02-002-d",
+      "cardNo": "HV-D02-002",
+      "name": "Kuroo Tetsurou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d02-003-d",
+      "cardNo": "HV-D02-003",
+      "name": "Yaku Morisuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-d02-004-d",
+      "cardNo": "HV-D02-004",
+      "name": "Haiba Rieefu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d02-005-d",
+      "cardNo": "HV-D02-005",
+      "name": "Kai Nobuyuki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d02-006-d",
+      "cardNo": "HV-D02-006",
+      "name": "Yamamoto Taketora",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d02-007-d",
+      "cardNo": "HV-D02-007",
+      "name": "Fukunaga Shouhei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d02-008-d",
+      "cardNo": "HV-D02-008",
+      "name": "Inuoka Sou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d02-009-d",
+      "cardNo": "HV-D02-009",
+      "name": "Shibayama Yuuki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d02-010-d",
+      "cardNo": "HV-D02-010",
+      "name": "Teshiro Tamahiko",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d02-011-d",
+      "cardNo": "HV-D02-011",
+      "name": "手(Te)Ha前(Mae)Ttsuttadesho Nobukatsukun",
+      "kind": "event",
+      "timings": [
+        "block",
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-d02-012-d",
+      "cardNo": "HV-D02-012",
+      "name": "物理攻撃(Butsurikougeki)Debun殴(Nagu)Rebaii Dayone",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-d03-001-d",
+      "cardNo": "HV-D03-001",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d03-002-d",
+      "cardNo": "HV-D03-002",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-d03-003-d",
+      "cardNo": "HV-D03-003",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-d03-004-d",
+      "cardNo": "HV-D03-004",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d03-005-d",
+      "cardNo": "HV-D03-005",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d03-006-d",
+      "cardNo": "HV-D03-006",
+      "name": "Kita Shinsuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d03-007-d",
+      "cardNo": "HV-D03-007",
+      "name": "Suna Rintarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d03-008-d",
+      "cardNo": "HV-D03-008",
+      "name": "Ojiro Aran",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d03-009-d",
+      "cardNo": "HV-D03-009",
+      "name": "Ginjima Hitoshi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d03-010-d",
+      "cardNo": "HV-D03-010",
+      "name": "Oomimi Ren",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-d03-011-d",
+      "cardNo": "HV-D03-011",
+      "name": "Akagi Michinari",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-d03-012-d",
+      "cardNo": "HV-D03-012",
+      "name": "優(Yuu)勝(Shou)候(Kou)補(Ho)Tteyatsuda",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-d03-013-d",
+      "cardNo": "HV-D03-013",
+      "name": "今日(Kyou) 何(Nani)Osuru?",
+      "kind": "event",
+      "timings": [
+        "toss",
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-001-h",
+      "cardNo": "HV-P01-001",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-002-i",
+      "cardNo": "HV-P01-002",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-002-ip",
+      "cardNo": "HV-P01-002",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-003-s",
+      "cardNo": "HV-P01-003",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-004-k",
+      "cardNo": "HV-P01-004",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-004-kp",
+      "cardNo": "HV-P01-004",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-004-r",
+      "cardNo": "HV-P01-004",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-005-h",
+      "cardNo": "HV-P01-005",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-006-i",
+      "cardNo": "HV-P01-006",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-006-ip",
+      "cardNo": "HV-P01-006",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-007-r",
+      "cardNo": "HV-P01-007",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-008-s",
+      "cardNo": "HV-P01-008",
+      "name": "Tsukishima Kei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-008-sp",
+      "cardNo": "HV-P01-008",
+      "name": "Tsukishima Kei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-009-n",
+      "cardNo": "HV-P01-009",
+      "name": "Tsukishima Kei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-010-s",
+      "cardNo": "HV-P01-010",
+      "name": "Yamaguchi Tadashi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-011-r",
+      "cardNo": "HV-P01-011",
+      "name": "Nishinoya Yuu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-011-rp",
+      "cardNo": "HV-P01-011",
+      "name": "Nishinoya Yuu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-012-n",
+      "cardNo": "HV-P01-012",
+      "name": "Tanaka Ryuunosuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-012-np",
+      "cardNo": "HV-P01-012",
+      "name": "Tanaka Ryuunosuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-013-n",
+      "cardNo": "HV-P01-013",
+      "name": "Ennoshita Chikara",
+      "kind": "character",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-014-r",
+      "cardNo": "HV-P01-014",
+      "name": "Sawamura Daichi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-014-rp",
+      "cardNo": "HV-P01-014",
+      "name": "Sawamura Daichi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-015-n",
+      "cardNo": "HV-P01-015",
+      "name": "Sugawara Koushi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-015-np",
+      "cardNo": "HV-P01-015",
+      "name": "Sugawara Koushi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-016-n",
+      "cardNo": "HV-P01-016",
+      "name": "Azumane Asahi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-017-h",
+      "cardNo": "HV-P01-017",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-018-i",
+      "cardNo": "HV-P01-018",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-018-ip",
+      "cardNo": "HV-P01-018",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-019-r",
+      "cardNo": "HV-P01-019",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-021-i",
+      "cardNo": "HV-P01-021",
+      "name": "Kuroo Tetsurou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-022-s",
+      "cardNo": "HV-P01-022",
+      "name": "Kuroo Tetsurou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-023-s",
+      "cardNo": "HV-P01-023",
+      "name": "Yaku Morisuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-024-n",
+      "cardNo": "HV-P01-024",
+      "name": "Yaku Morisuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-025-s",
+      "cardNo": "HV-P01-025",
+      "name": "Haiba Rieefu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-026-n",
+      "cardNo": "HV-P01-026",
+      "name": "Haiba Rieefu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-027-r",
+      "cardNo": "HV-P01-027",
+      "name": "Kai Nobuyuki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-028-n",
+      "cardNo": "HV-P01-028",
+      "name": "Yamamoto Taketora",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-029-r",
+      "cardNo": "HV-P01-029",
+      "name": "Fukunaga Shouhei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-030-n",
+      "cardNo": "HV-P01-030",
+      "name": "Inuoka Sou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-031-n",
+      "cardNo": "HV-P01-031",
+      "name": "Shibayama Yuuki",
+      "kind": "character",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-032-r",
+      "cardNo": "HV-P01-032",
+      "name": "Teshiro Tamahiko",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-033-i",
+      "cardNo": "HV-P01-033",
+      "name": "Oikawa Tooru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-035-s",
+      "cardNo": "HV-P01-035",
+      "name": "Iwaizumi Hajime",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-036-n",
+      "cardNo": "HV-P01-036",
+      "name": "Kindaichi Yuutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-037-n",
+      "cardNo": "HV-P01-037",
+      "name": "Matsukawa Issei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-038-n",
+      "cardNo": "HV-P01-038",
+      "name": "Hanamaki Takahiro",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-039-n",
+      "cardNo": "HV-P01-039",
+      "name": "Watari Shinji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-040-n",
+      "cardNo": "HV-P01-040",
+      "name": "Yahaba Shigeru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-041-r",
+      "cardNo": "HV-P01-041",
+      "name": "Kunimi Akira",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-042-r",
+      "cardNo": "HV-P01-042",
+      "name": "Kyoutani Kentarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-043-i",
+      "cardNo": "HV-P01-043",
+      "name": "Bokuto Koutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-044-r",
+      "cardNo": "HV-P01-044",
+      "name": "Bokuto Koutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-045-s",
+      "cardNo": "HV-P01-045",
+      "name": "Akaashi Keiji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-046-r",
+      "cardNo": "HV-P01-046",
+      "name": "Akaashi Keiji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-047-r",
+      "cardNo": "HV-P01-047",
+      "name": "Konoha Akinori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-048-n",
+      "cardNo": "HV-P01-048",
+      "name": "Konoha Akinori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-049-n",
+      "cardNo": "HV-P01-049",
+      "name": "Sarukui Yamato",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-050-n",
+      "cardNo": "HV-P01-050",
+      "name": "Komi Haruki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-051-n",
+      "cardNo": "HV-P01-051",
+      "name": "Washio Tatsuki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-052-n",
+      "cardNo": "HV-P01-052",
+      "name": "Onaga Wataru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-053-n",
+      "cardNo": "HV-P01-053",
+      "name": "Ikejiri Hayato",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-054-n",
+      "cardNo": "HV-P01-054",
+      "name": "Aone Takanobu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-055-n",
+      "cardNo": "HV-P01-055",
+      "name": "Futakuchi Kenji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-056-s",
+      "cardNo": "HV-P01-056",
+      "name": "Ushijima Wakatoshi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-057-n",
+      "cardNo": "HV-P01-057",
+      "name": "Tendou Satori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-058-n",
+      "cardNo": "HV-P01-058",
+      "name": "Goshiki Tsutomu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-059-n",
+      "cardNo": "HV-P01-059",
+      "name": "Towada Yoshiki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-060-n",
+      "cardNo": "HV-P01-060",
+      "name": "Hyakuzawa Yuudai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-061-n",
+      "cardNo": "HV-P01-061",
+      "name": "Terushima Yuuji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-062-n",
+      "cardNo": "HV-P01-062",
+      "name": "Nakashima Takeru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-063-n",
+      "cardNo": "HV-P01-063",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-064-n",
+      "cardNo": "HV-P01-064",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-065-n",
+      "cardNo": "HV-P01-065",
+      "name": "Kita Shinsuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-066-s",
+      "cardNo": "HV-P01-066",
+      "name": "Hoshiumi Kourai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p01-067-r",
+      "cardNo": "HV-P01-067",
+      "name": "Hirugami Sachirou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-068-s",
+      "cardNo": "HV-P01-068",
+      "name": "Sakusa Kiyoomi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-069-n",
+      "cardNo": "HV-P01-069",
+      "name": "Echigo Sakae",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-070-n",
+      "cardNo": "HV-P01-070",
+      "name": "Shiramine Itaru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-071-r",
+      "cardNo": "HV-P01-071",
+      "name": "Daishou Suguru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p01-072-n",
+      "cardNo": "HV-P01-072",
+      "name": "Hinata Kozume",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-073-n",
+      "cardNo": "HV-P01-073",
+      "name": "Tsukishima Kuroo",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-074-n",
+      "cardNo": "HV-P01-074",
+      "name": "Ukai Ikkei",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-075-n",
+      "cardNo": "HV-P01-075",
+      "name": "Shimizu Kiyoko",
+      "kind": "event",
+      "timings": [
+        "receive",
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-077-n",
+      "cardNo": "HV-P01-077",
+      "name": "前(Mae)Nomeride行(I)Kuze",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-078-s",
+      "cardNo": "HV-P01-078",
+      "name": "Oopun攻撃(Kougeki)",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-079-n",
+      "cardNo": "HV-P01-079",
+      "name": "僕(Boku)一人(Hitori)De勝(Ka)Tounante1Mm(Miri)Mo思(Omo)Ttemasen",
+      "kind": "event",
+      "timings": [
+        "block"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-080-n",
+      "cardNo": "HV-P01-080",
+      "name": "Nekomata Yasufumi",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-081-n",
+      "cardNo": "HV-P01-081",
+      "name": "Yamamoto Akane",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-082-s",
+      "cardNo": "HV-P01-082",
+      "name": "Korega繋(Tsuna)Gutoiukotoda",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-083-r",
+      "cardNo": "HV-P01-083",
+      "name": "1St(Faasuto)Tenpono同時多発位置差(Shinkuro)攻撃(Kougeki)",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-084-n",
+      "cardNo": "HV-P01-084",
+      "name": "\"助走(Josou)\"Ha翔陽(Shouyou)No翼(Tsubasa)Dane",
+      "kind": "event",
+      "timings": [
+        "toss"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-085-n",
+      "cardNo": "HV-P01-085",
+      "name": "Irihata Nobuteru",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-086-r",
+      "cardNo": "HV-P01-086",
+      "name": "指揮者(Shikisha)Ga代(Ka)Wareba 音(Oto)Ga変(Ka)Waru",
+      "kind": "event",
+      "timings": [
+        "draw",
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-087-n",
+      "cardNo": "HV-P01-087",
+      "name": "俺(Ore)Mo思(Omo)Tta☆",
+      "kind": "event",
+      "timings": [
+        "serve",
+        "toss"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-088-n",
+      "cardNo": "HV-P01-088",
+      "name": "O前(Mae)達(Tachi)Ha強(Tsuyo)Iyo",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-089-n",
+      "cardNo": "HV-P01-089",
+      "name": "Yamiji Takeyuki",
+      "kind": "event",
+      "timings": [
+        "draw",
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p01-090-r",
+      "cardNo": "HV-P01-090",
+      "name": "Sono瞬間(Shunkan)Ga有(A)Ruka、無(Na)Ikada",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-091-n",
+      "cardNo": "HV-P01-091",
+      "name": "音駒(Socchi)No専売特許(Senbaitokkyo)JaneぇZoぉ!",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-092-r",
+      "cardNo": "HV-P01-092",
+      "name": "今年(Kotoshi)Ha面白(Omoshiro)Kunarisoudana",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p01-093-r",
+      "cardNo": "HV-P01-093",
+      "name": "誰(Dare)Darouto受(U)Kete立(Ta)Tsu",
+      "kind": "event",
+      "timings": [
+        "serve",
+        "block",
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-001-s",
+      "cardNo": "HV-P02-001",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-002-s",
+      "cardNo": "HV-P02-002",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-003-i",
+      "cardNo": "HV-P02-003",
+      "name": "Tsukishima Kei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-004-i",
+      "cardNo": "HV-P02-004",
+      "name": "Yamaguchi Tadashi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-005-s",
+      "cardNo": "HV-P02-005",
+      "name": "Nishinoya Yuu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-006-r",
+      "cardNo": "HV-P02-006",
+      "name": "Nishinoya Yuu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-007-s",
+      "cardNo": "HV-P02-007",
+      "name": "Tanaka Ryuunosuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-008-n",
+      "cardNo": "HV-P02-008",
+      "name": "Tanaka Ryuunosuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-009-n",
+      "cardNo": "HV-P02-009",
+      "name": "Ennoshita Chikara",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-010-n",
+      "cardNo": "HV-P02-010",
+      "name": "Kinoshita Hisashi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-011-n",
+      "cardNo": "HV-P02-011",
+      "name": "Narita Kazuhito",
+      "kind": "character",
+      "timings": [
+        "block",
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-012-n",
+      "cardNo": "HV-P02-012",
+      "name": "Sawamura Daichi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-013-r",
+      "cardNo": "HV-P02-013",
+      "name": "Sugawara Koushi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-014-n",
+      "cardNo": "HV-P02-014",
+      "name": "Azumane Asahi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-016-i",
+      "cardNo": "HV-P02-016",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-018-n",
+      "cardNo": "HV-P02-018",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-020-i",
+      "cardNo": "HV-P02-020",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-021-r",
+      "cardNo": "HV-P02-021",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-022-n",
+      "cardNo": "HV-P02-022",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-024-s",
+      "cardNo": "HV-P02-024",
+      "name": "Kita Shinsuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-025-r",
+      "cardNo": "HV-P02-025",
+      "name": "Kita Shinsuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-027-s",
+      "cardNo": "HV-P02-027",
+      "name": "Suna Rintarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-028-r",
+      "cardNo": "HV-P02-028",
+      "name": "Suna Rintarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-029-r",
+      "cardNo": "HV-P02-029",
+      "name": "Ojiro Aran",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-030-n",
+      "cardNo": "HV-P02-030",
+      "name": "Ojiro Aran",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-031-n",
+      "cardNo": "HV-P02-031",
+      "name": "Riseki Heisuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-032-n",
+      "cardNo": "HV-P02-032",
+      "name": "Ginjima Hitoshi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-033-n",
+      "cardNo": "HV-P02-033",
+      "name": "Oomimi Ren",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-034-n",
+      "cardNo": "HV-P02-034",
+      "name": "Akagi Michinari",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-035-n",
+      "cardNo": "HV-P02-035",
+      "name": "Kosaku Yuuto",
+      "kind": "character",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-036-i",
+      "cardNo": "HV-P02-036",
+      "name": "Aone Takanobu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-037-s",
+      "cardNo": "HV-P02-037",
+      "name": "Aone Takanobu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-038-i",
+      "cardNo": "HV-P02-038",
+      "name": "Futakuchi Kenji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-039-s",
+      "cardNo": "HV-P02-039",
+      "name": "Futakuchi Kenji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-040-r",
+      "cardNo": "HV-P02-040",
+      "name": "Koganegawa Kanji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-040-rp",
+      "cardNo": "HV-P02-040",
+      "name": "Koganegawa Kanji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-041-n",
+      "cardNo": "HV-P02-041",
+      "name": "Sakunami Kousuke",
+      "kind": "character",
+      "timings": [
+        "block"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-042-n",
+      "cardNo": "HV-P02-042",
+      "name": "Kamasaki Yasushi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-043-n",
+      "cardNo": "HV-P02-043",
+      "name": "Moniwa Kaname",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-044-n",
+      "cardNo": "HV-P02-044",
+      "name": "Sasaya Takehito",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-045-n",
+      "cardNo": "HV-P02-045",
+      "name": "Obara Yutaka",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-046-i",
+      "cardNo": "HV-P02-046",
+      "name": "Ushijima Wakatoshi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-047-r",
+      "cardNo": "HV-P02-047",
+      "name": "Ushijima Wakatoshi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-048-s",
+      "cardNo": "HV-P02-048",
+      "name": "Tendou Satori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-049-r",
+      "cardNo": "HV-P02-049",
+      "name": "Tendou Satori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-050-r",
+      "cardNo": "HV-P02-050",
+      "name": "Shirabu Kenjirou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-051-r",
+      "cardNo": "HV-P02-051",
+      "name": "Goshiki Tsutomu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-052-n",
+      "cardNo": "HV-P02-052",
+      "name": "Oohira Reon",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-053-n",
+      "cardNo": "HV-P02-053",
+      "name": "Yamagata Hayato",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-054-n",
+      "cardNo": "HV-P02-054",
+      "name": "Kawanishi Taichi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-055-n",
+      "cardNo": "HV-P02-055",
+      "name": "Semi Eita",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-056-s",
+      "cardNo": "HV-P02-056",
+      "name": "Oikawa Tooru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-057-r",
+      "cardNo": "HV-P02-057",
+      "name": "Iwaizumi Hajime",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-058-r",
+      "cardNo": "HV-P02-058",
+      "name": "Kunimi Akira",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-059-n",
+      "cardNo": "HV-P02-059",
+      "name": "Kyoutani Kentarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-060-r",
+      "cardNo": "HV-P02-060",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-061-r",
+      "cardNo": "HV-P02-061",
+      "name": "Kuroo Tetsurou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-062-n",
+      "cardNo": "HV-P02-062",
+      "name": "Yaku Morisuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-063-n",
+      "cardNo": "HV-P02-063",
+      "name": "Haiba Rieefu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-064-s",
+      "cardNo": "HV-P02-064",
+      "name": "Bokuto Koutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-065-n",
+      "cardNo": "HV-P02-065",
+      "name": "Bokuto Koutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-066-s",
+      "cardNo": "HV-P02-066",
+      "name": "Akaashi Keiji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-067-r",
+      "cardNo": "HV-P02-067",
+      "name": "Akaashi Keiji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-068-n",
+      "cardNo": "HV-P02-068",
+      "name": "Hoshiumi Kourai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-069-n",
+      "cardNo": "HV-P02-069",
+      "name": "Sakusa Kiyoomi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-070-n",
+      "cardNo": "HV-P02-070",
+      "name": "Komori Motoya",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-071-n",
+      "cardNo": "HV-P02-071",
+      "name": "Maruyama Kazuki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-072-n",
+      "cardNo": "HV-P02-072",
+      "name": "Kanazawa Iori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-073-r",
+      "cardNo": "HV-P02-073",
+      "name": "Daishou Suguru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-074-n",
+      "cardNo": "HV-P02-074",
+      "name": "Numai Kazuma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-075-n",
+      "cardNo": "HV-P02-075",
+      "name": "Kuguri Naoyasu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p02-076-n",
+      "cardNo": "HV-P02-076",
+      "name": "Amanai Kanoka",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-077-s",
+      "cardNo": "HV-P02-077",
+      "name": "Miya Kyoudai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-078-r",
+      "cardNo": "HV-P02-078",
+      "name": "Sawamura Kuroo",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-079-r",
+      "cardNo": "HV-P02-079",
+      "name": "Yachi Hitoka",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-080-n",
+      "cardNo": "HV-P02-080",
+      "name": "Takeda Ittetsu",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-081-n",
+      "cardNo": "HV-P02-081",
+      "name": "Tanaka Saeko",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-082-s",
+      "cardNo": "HV-P02-082",
+      "name": "超(Chou)Innaakurosu!!!",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-083-n",
+      "cardNo": "HV-P02-083",
+      "name": "助(Tasu)Ketemorau!!!",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-084-n",
+      "cardNo": "HV-P02-084",
+      "name": "Kurosu Norimune",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-085-n",
+      "cardNo": "HV-P02-085",
+      "name": "Oomi Tarou",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-086-n",
+      "cardNo": "HV-P02-086",
+      "name": "稲(Ina)荷(Ri)崎(Zaki)応(Ou)援(En)団(Dan)",
+      "kind": "event",
+      "timings": [
+        "serve",
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-087-s",
+      "cardNo": "HV-P02-087",
+      "name": "-",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-088-n",
+      "cardNo": "HV-P02-088",
+      "name": "双(Futa)子(Go)速(So)攻攻(Kou) Mainasu・Tenpo \"裏(Ura)\"!!!",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-089-s",
+      "cardNo": "HV-P02-089",
+      "name": "Doya俺(Ore)No仲(Naka)間(Ma)Sugoiyarotte Motto言(I)Itakattawa",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-090-n",
+      "cardNo": "HV-P02-090",
+      "name": "Oiwake Takurou",
+      "kind": "event",
+      "timings": [
+        "block",
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-091-n",
+      "cardNo": "HV-P02-091",
+      "name": "最(Sai)強(Kyou)No防(Bou)御(Gyo)De最(Sai)速(Soku)No攻(Kou)撃(Geki) Sorega \"Burokku\"。",
+      "kind": "event",
+      "timings": [
+        "block"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-092-n",
+      "cardNo": "HV-P02-092",
+      "name": "来(Rai)年(Nen)No\"鉄(Te)壁壁(Peki)\"Ha 絶(Ze)対対(Tai)崩(Kuzu)ReneぇYo",
+      "kind": "event",
+      "timings": [
+        "block",
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-093-r",
+      "cardNo": "HV-P02-093",
+      "name": "-",
+      "kind": "event",
+      "timings": [
+        "block"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-094-n",
+      "cardNo": "HV-P02-094",
+      "name": "Washijou Tanji",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-095-n",
+      "cardNo": "HV-P02-095",
+      "name": "Saitou Akira",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p02-096-rp",
+      "cardNo": "HV-P02-096",
+      "name": "Uchinosupaikaani 道(Michi)O空(A)Kero",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-097-n",
+      "cardNo": "HV-P02-097",
+      "name": "-",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-098-n",
+      "cardNo": "HV-P02-098",
+      "name": "頼(Tano)Muzo",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p02-099-r",
+      "cardNo": "HV-P02-099",
+      "name": "Yamaka Mika",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p02-100-n",
+      "cardNo": "HV-P02-100",
+      "name": "Haiba Arisa",
+      "kind": "event",
+      "timings": [
+        "block",
+        "receive",
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p03-001-i",
+      "cardNo": "HV-P03-001",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-002-r",
+      "cardNo": "HV-P03-002",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-003-s",
+      "cardNo": "HV-P03-003",
+      "name": "Tsukishima Kei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-004-n",
+      "cardNo": "HV-P03-004",
+      "name": "Tsukishima Kei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-005-s",
+      "cardNo": "HV-P03-005",
+      "name": "Kindaichi Yuutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-006-n",
+      "cardNo": "HV-P03-006",
+      "name": "Kindaichi Yuutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-007-i",
+      "cardNo": "HV-P03-007",
+      "name": "Kunimi Akira",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-008-r",
+      "cardNo": "HV-P03-008",
+      "name": "Kunimi Akira",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-009-s",
+      "cardNo": "HV-P03-009",
+      "name": "Koganegawa Kanji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-010-n",
+      "cardNo": "HV-P03-010",
+      "name": "Koganegawa Kanji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-011-i",
+      "cardNo": "HV-P03-011",
+      "name": "Goshiki Tsutomu",
+      "kind": "character",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-012-r",
+      "cardNo": "HV-P03-012",
+      "name": "Goshiki Tsutomu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-013-n",
+      "cardNo": "HV-P03-013",
+      "name": "Sagae Yuushou",
+      "kind": "character",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-014-n",
+      "cardNo": "HV-P03-014",
+      "name": "Akakura Kai",
+      "kind": "character",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-015-n",
+      "cardNo": "HV-P03-015",
+      "name": "Yura Shouta",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-016-s",
+      "cardNo": "HV-P03-016",
+      "name": "Hyakuzawa Yuudai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-017-n",
+      "cardNo": "HV-P03-017",
+      "name": "Hyakuzawa Yuudai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-018-n",
+      "cardNo": "HV-P03-018",
+      "name": "Kuroishi Junji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-019-n",
+      "cardNo": "HV-P03-019",
+      "name": "Nagamatsu Yumeto",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-020-i",
+      "cardNo": "HV-P03-020",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-021-i",
+      "cardNo": "HV-P03-021",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-022-r",
+      "cardNo": "HV-P03-022",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-023-i",
+      "cardNo": "HV-P03-023",
+      "name": "Hoshiumi Kourai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-024-s",
+      "cardNo": "HV-P03-024",
+      "name": "Hoshiumi Kourai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-025-r",
+      "cardNo": "HV-P03-025",
+      "name": "Hoshiumi Kourai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-026-s",
+      "cardNo": "HV-P03-026",
+      "name": "Sakusa Kiyoomi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-027-r",
+      "cardNo": "HV-P03-027",
+      "name": "Sakusa Kiyoomi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-028-s",
+      "cardNo": "HV-P03-028",
+      "name": "Komori Motoya",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-029-r",
+      "cardNo": "HV-P03-029",
+      "name": "Komori Motoya",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-030-r",
+      "cardNo": "HV-P03-030",
+      "name": "Chigaya Eikichi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-031-s",
+      "cardNo": "HV-P03-031",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-032-n",
+      "cardNo": "HV-P03-032",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-033-s",
+      "cardNo": "HV-P03-033",
+      "name": "Kuroo Tetsurou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-034-n",
+      "cardNo": "HV-P03-034",
+      "name": "Kuroo Tetsurou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-035-r",
+      "cardNo": "HV-P03-035",
+      "name": "Yaku Morisuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-036-r",
+      "cardNo": "HV-P03-036",
+      "name": "Haiba Rieefu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-037-n",
+      "cardNo": "HV-P03-037",
+      "name": "Yamamoto Taketora",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-038-n",
+      "cardNo": "HV-P03-038",
+      "name": "Inuoka Sou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-039-s",
+      "cardNo": "HV-P03-039",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-040-r",
+      "cardNo": "HV-P03-040",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-041-s",
+      "cardNo": "HV-P03-041",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-042-n",
+      "cardNo": "HV-P03-042",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-043-r",
+      "cardNo": "HV-P03-043",
+      "name": "Kita Shinsuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-044-r",
+      "cardNo": "HV-P03-044",
+      "name": "Suna Rintarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-045-s",
+      "cardNo": "HV-P03-045",
+      "name": "Ojiro Aran",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-046-n",
+      "cardNo": "HV-P03-046",
+      "name": "Akagi Michinari",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-047-s",
+      "cardNo": "HV-P03-047",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-048-r",
+      "cardNo": "HV-P03-048",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-051-n",
+      "cardNo": "HV-P03-051",
+      "name": "Nishinoya Yuu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-052-n",
+      "cardNo": "HV-P03-052",
+      "name": "Tanaka Ryuunosuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-053-r",
+      "cardNo": "HV-P03-053",
+      "name": "Azumane Asahi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-054-n",
+      "cardNo": "HV-P03-054",
+      "name": "Shimada Makoto",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-055-n",
+      "cardNo": "HV-P03-055",
+      "name": "Takinoue Yuusuke",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-056-n",
+      "cardNo": "HV-P03-056",
+      "name": "Tashiro Hidemi",
+      "kind": "character",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-057-n",
+      "cardNo": "HV-P03-057",
+      "name": "Kurokawa Hiroki",
+      "kind": "character",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-058-r",
+      "cardNo": "HV-P03-058",
+      "name": "Oikawa Tooru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-059-n",
+      "cardNo": "HV-P03-059",
+      "name": "Iwaizumi Hajime",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-061-n",
+      "cardNo": "HV-P03-061",
+      "name": "Bokuto Koutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-062-n",
+      "cardNo": "HV-P03-062",
+      "name": "Konoha Akinori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-063-r",
+      "cardNo": "HV-P03-063",
+      "name": "Aone Takanobu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-064-s",
+      "cardNo": "HV-P03-064",
+      "name": "Futakuchi Kenji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-065-n",
+      "cardNo": "HV-P03-065",
+      "name": "Onagawa Tarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-066-n",
+      "cardNo": "HV-P03-066",
+      "name": "Fukiage Jingo",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-067-r",
+      "cardNo": "HV-P03-067",
+      "name": "Ushijima Wakatoshi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-068-r",
+      "cardNo": "HV-P03-068",
+      "name": "Tendou Satori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-069-s",
+      "cardNo": "HV-P03-069",
+      "name": "Shirabu Kenjirou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-071-n",
+      "cardNo": "HV-P03-071",
+      "name": "Yamagata Hayato",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-072-n",
+      "cardNo": "HV-P03-072",
+      "name": "Semi Eita",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-073-n",
+      "cardNo": "HV-P03-073",
+      "name": "Ogano Daiki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-074-n",
+      "cardNo": "HV-P03-074",
+      "name": "Goura Masaki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-075-n",
+      "cardNo": "HV-P03-075",
+      "name": "Teradomari Motoki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-076-n",
+      "cardNo": "HV-P03-076",
+      "name": "Shiga Tomonari",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-p03-077-n",
+      "cardNo": "HV-P03-077",
+      "name": "Hinata Hyakuzawa",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-078-n",
+      "cardNo": "HV-P03-078",
+      "name": "Anabara Takaaki",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-079-n",
+      "cardNo": "HV-P03-079",
+      "name": "Kageyamatoiusettaanoinaiomaeni Orehakachiokanjinai",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-080-n",
+      "cardNo": "HV-P03-080",
+      "name": "Sagase",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-081-r",
+      "cardNo": "HV-P03-081",
+      "name": "Kootononakanihajouhougaippaida",
+      "kind": "event",
+      "timings": [
+        "block",
+        "receive",
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p03-082-rp",
+      "cardNo": "HV-P03-082",
+      "name": "Rakushitekouze Hyakuzawaa",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-083-n",
+      "cardNo": "HV-P03-083",
+      "name": "Hitaki Kotarou",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-084-n",
+      "cardNo": "HV-P03-084",
+      "name": "Hibarida Fuki",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-085-s",
+      "cardNo": "HV-P03-085",
+      "name": "Don",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p03-086-n",
+      "cardNo": "HV-P03-086",
+      "name": "Pureehadaibun Orikousanyona",
+      "kind": "event",
+      "timings": [
+        "toss"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-087-n",
+      "cardNo": "HV-P03-087",
+      "name": "Mawarinoumasanihipparareru",
+      "kind": "event",
+      "timings": [
+        "receive",
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-088-n",
+      "cardNo": "HV-P03-088",
+      "name": "Yamamoto Akane Haiba Arisa",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-089-r",
+      "cardNo": "HV-P03-089",
+      "name": "Oretachihaketsuekida",
+      "kind": "event",
+      "timings": [
+        "draw",
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-090-s",
+      "cardNo": "HV-P03-090",
+      "name": "Orenibareebooruoshietekuretearigatou",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-091-s",
+      "cardNo": "HV-P03-091",
+      "name": "Orenosaabunojamasunnaya Konoyamakashibuta",
+      "kind": "event",
+      "timings": [
+        "serve",
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p03-092-r",
+      "cardNo": "HV-P03-092",
+      "name": "Antaburokkujouzudayo",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p03-093-n",
+      "cardNo": "HV-P03-093",
+      "name": "Zetsubounokeizokuya",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p03-094-n",
+      "cardNo": "HV-P03-094",
+      "name": "Shimizu Kiyoko",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-095-n",
+      "cardNo": "HV-P03-095",
+      "name": "Ukai Keishin",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-p03-096-n",
+      "cardNo": "HV-P03-096",
+      "name": "Hinata Natsu",
+      "kind": "event",
+      "timings": [
+        "block",
+        "receive",
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p03-097-n",
+      "cardNo": "HV-P03-097",
+      "name": "Nametsu Mai",
+      "kind": "event",
+      "timings": [
+        "block"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-p03-098-n",
+      "cardNo": "HV-P03-098",
+      "name": "Buttsubusu",
+      "kind": "event",
+      "timings": [
+        "serve",
+        "block"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-p03-099-n",
+      "cardNo": "HV-P03-099",
+      "name": "Soredeomaehananioyatteiru",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-pr-001-p",
+      "cardNo": "HV-PR-001",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-002-p",
+      "cardNo": "HV-PR-002",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-003-p",
+      "cardNo": "HV-PR-003",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-004-p",
+      "cardNo": "HV-PR-004",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-005-p",
+      "cardNo": "HV-PR-005",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-006-p",
+      "cardNo": "HV-PR-006",
+      "name": "Bokuto Koutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-007-p",
+      "cardNo": "HV-PR-007",
+      "name": "Oikawa Tooru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-008-p",
+      "cardNo": "HV-PR-008",
+      "name": "Iwaizumi Hajime",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-009-p",
+      "cardNo": "HV-PR-009",
+      "name": "Oikawa Iwaizumi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-010-p",
+      "cardNo": "HV-PR-010",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-011-p",
+      "cardNo": "HV-PR-011",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-012-p",
+      "cardNo": "HV-PR-012",
+      "name": "Hinata Kageyama",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-013-p",
+      "cardNo": "HV-PR-013",
+      "name": "Bokuto Akaashi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-014-p",
+      "cardNo": "HV-PR-014",
+      "name": "Kozume Kuroo",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-015-p",
+      "cardNo": "HV-PR-015",
+      "name": "Oikawa Iwaizumi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-016-p",
+      "cardNo": "HV-PR-016",
+      "name": "Tsukishima Yamaguchi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-017-p",
+      "cardNo": "HV-PR-017",
+      "name": "Kindaichi Kunimi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-018-p",
+      "cardNo": "HV-PR-018",
+      "name": "Ushijima Goshiki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-019-p",
+      "cardNo": "HV-PR-019",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-020-p",
+      "cardNo": "HV-PR-020",
+      "name": "Kozume Kenma",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-021-p",
+      "cardNo": "HV-PR-021",
+      "name": "Bokuto Koutarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-022-p",
+      "cardNo": "HV-PR-022",
+      "name": "Sawamura Daichi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-023-p",
+      "cardNo": "HV-PR-023",
+      "name": "Shibayama Yuuki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-024-p",
+      "cardNo": "HV-PR-024",
+      "name": "Oikawa Tooru",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-025-p",
+      "cardNo": "HV-PR-025",
+      "name": "Kyoutani Kentarou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-026-p",
+      "cardNo": "HV-PR-026",
+      "name": "Sarukui Yamato",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-027-p",
+      "cardNo": "HV-PR-027",
+      "name": "Futakuchi Kenji",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-028-p",
+      "cardNo": "HV-PR-028",
+      "name": "Shirabu Kenjirou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-029-p",
+      "cardNo": "HV-PR-029",
+      "name": "鬼(Oni)To 鬼(Oni)Dana",
+      "kind": "event",
+      "timings": [
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-030-p",
+      "cardNo": "HV-PR-030",
+      "name": "護(Mamo)Rino音駒(Nekoma)Deriberoyarutte Choo名誉(Meiyo)Daro",
+      "kind": "event",
+      "timings": [
+        "receive"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-031-p",
+      "cardNo": "HV-PR-031",
+      "name": "全員(Zenin)Gaanatao見(Mi)Teimasuyo",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-pr-032-p",
+      "cardNo": "HV-PR-032",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-033-p",
+      "cardNo": "HV-PR-033",
+      "name": "Nishinoya Yuu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-034-p",
+      "cardNo": "HV-PR-034",
+      "name": "Miya Atsumu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-035-p",
+      "cardNo": "HV-PR-035",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-036-p",
+      "cardNo": "HV-PR-036",
+      "name": "Miyakyoudai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-037-p",
+      "cardNo": "HV-PR-037",
+      "name": "Hinagarasu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-038-p",
+      "cardNo": "HV-PR-038",
+      "name": "Nishinoya Azumane",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-039-p",
+      "cardNo": "HV-PR-039",
+      "name": "Aone Futakuchi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-040-p",
+      "cardNo": "HV-PR-040",
+      "name": "Miyakyoudai",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-041-p",
+      "cardNo": "HV-PR-041",
+      "name": "Kageyama Sugawara",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-042-p",
+      "cardNo": "HV-PR-042",
+      "name": "Shirabu Semi",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-043-p",
+      "cardNo": "HV-PR-043",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    },
+    {
+      "cardId": "hv-pr-044-p",
+      "cardNo": "HV-PR-044",
+      "name": "Inuoka Sou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-045-p",
+      "cardNo": "HV-PR-045",
+      "name": "Moniwa Kaname",
+      "kind": "character",
+      "timings": [
+        "block"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-046-p",
+      "cardNo": "HV-PR-046",
+      "name": "Tendou Satori",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-047-p",
+      "cardNo": "HV-PR-047",
+      "name": "Komi Haruki",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-048-p",
+      "cardNo": "HV-PR-048",
+      "name": "Miya Osamu",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-049-p",
+      "cardNo": "HV-PR-049",
+      "name": "Ojiro Aran",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hv-pr-050-p",
+      "cardNo": "HV-PR-050",
+      "name": "Tadaashi!",
+      "kind": "event",
+      "timings": [
+        "serve",
+        "draw"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hv-pr-051-p",
+      "cardNo": "HV-PR-051",
+      "name": "Itsumo通(Doo)Rideii 俺(Ore)Ni勝負(Shoubu)Sasero",
+      "kind": "event",
+      "timings": [
+        "attack"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": true,
+      "verified": false,
+      "reason": "partial-effect-spec"
+    },
+    {
+      "cardId": "hv-pr-052-p",
+      "cardNo": "HV-PR-052",
+      "name": "若利君(Wakatoshikun)O倒(Tao)Shitakereba俺(Ore)O倒(Tao)Shitekara行(I)Ke~ Ttena~",
+      "kind": "event",
+      "timings": [
+        "block"
+      ],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hvbp-001-p",
+      "cardNo": "HVBP-001",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hvbp-002-p",
+      "cardNo": "HVBP-002",
+      "name": "Hinata Shouyou",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "unmodeled-effect-text"
+    },
+    {
+      "cardId": "hvbp-003-p",
+      "cardNo": "HVBP-003",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hvbp-004-p",
+      "cardNo": "HVBP-004",
+      "name": "Kageyama Tobio",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": true,
+      "hasEffectSpec": false,
+      "verified": false,
+      "reason": "guts-required"
+    },
+    {
+      "cardId": "hvbp-005-p",
+      "cardNo": "HVBP-005",
+      "name": "Tsukishima Kei",
+      "kind": "character",
+      "timings": [],
+      "hasEffectText": false,
+      "hasEffectSpec": false,
+      "verified": true,
+      "reason": "vanilla-core-rules"
+    }
+  ]
+}

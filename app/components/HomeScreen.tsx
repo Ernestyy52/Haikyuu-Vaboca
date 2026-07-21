@@ -1,6 +1,7 @@
 "use client";
 
 import { CARDS, DECK_SIZE, type Screen } from "../game-data";
+import { assetUrl } from "../asset-url";
 
 export interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -55,7 +56,7 @@ export function HomeScreen({
           <div className="court-disc"><span>ARENA</span></div>
           {showcase.map((card, index) => (
             <figure className={"hero-card hero-card--" + (index + 1)} key={card.id}>
-              <img src={card.file} alt={card.name} />
+              <img src={assetUrl(card.file)} alt={card.name} />
             </figure>
           ))}
           <div className="hero-score"><span>MATCH POINT</span><b>06 : 05</b></div>

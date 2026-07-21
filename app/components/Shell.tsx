@@ -28,8 +28,17 @@ export function TopBar({
         <button className={screen === "home" ? "is-active" : ""} onClick={() => onNavigate("home")}>
           หน้าหลัก
         </button>
+        <button className={screen === "tutorial" ? "is-active" : ""} onClick={() => onNavigate("tutorial")}>
+          บทเรียน
+        </button>
+        <button className={screen === "collection" ? "is-active" : ""} onClick={() => onNavigate("collection")}>
+          คลังการ์ด
+        </button>
         <button className={screen === "decks" ? "is-active" : ""} onClick={() => onNavigate("decks")}>
           เด็คของฉัน
+        </button>
+        <button className={screen === "settings" ? "is-active" : ""} onClick={() => onNavigate("settings")}>
+          ตั้งค่า
         </button>
         <button className="nav-play" onClick={() => onNavigate("play")}>
           เริ่มเล่น
@@ -52,6 +61,9 @@ export function BottomNav({
       <button className={screen === "home" ? "is-active" : ""} onClick={() => onNavigate("home")}>
         <span>⌂</span>หน้าหลัก
       </button>
+      <button className={screen === "collection" ? "is-active" : ""} onClick={() => onNavigate("collection")}>
+        <span>▦</span>คลัง
+      </button>
       <button className={screen === "decks" ? "is-active" : ""} onClick={() => onNavigate("decks")}>
         <span>▤</span>เด็ค
       </button>
@@ -60,6 +72,9 @@ export function BottomNav({
         onClick={() => onNavigate("play")}
       >
         <span>▶</span>เล่น
+      </button>
+      <button className={screen === "settings" ? "is-active" : ""} onClick={() => onNavigate("settings")}>
+        <span>⚙</span>ตั้งค่า
       </button>
     </nav>
   );

@@ -1,5 +1,6 @@
 import { cardForInstance } from "../game-data";
 import { AppMark } from "./Shell";
+import { assetUrl } from "../asset-url";
 
 export function MatchCard({
   instance,
@@ -20,7 +21,8 @@ export function MatchCard({
     <div
       className={"match-card" + (compact ? " match-card--compact" : "")}
     >
-      <img src={card.file} alt={card.name} />
+      <img src={assetUrl(card.file)} alt={card.name}
+        onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
       <span>{card.name}</span>
     </div>
   );

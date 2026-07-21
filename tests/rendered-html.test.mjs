@@ -17,9 +17,13 @@ test("production build and mobile app metadata are present", async () => {
   assert.match(layout, /HAIKYU CARD ARENA/);
   assert.match(layout, /manifest:\s*"\/manifest\.webmanifest"/);
   assert.equal(manifest.display, "standalone");
-  assert.equal(manifest.start_url, "/");
-  assert.equal(manifest.scope, "/");
-  assert.match(serviceWorker, /haikyu-card-arena-v2/);
+  // Subpath-safe: relative start_url/scope resolve correctly under both the
+  // "/" worker build and the "/Haikyuu-Vaboca/" GitHub Pages project subpath.
+  assert.equal(manifest.start_url, "./");
+  assert.equal(manifest.scope, "./");
+  assert.match(serviceWorker, /haikyu-card-arena-v\d+/);
+  // Service worker must resolve its shell relative to its own scope, not "/".
+  assert.match(serviceWorker, /new URL\("\.\/", self\.location\)/);
 });
 
 test("catalog build contains every audited Vobaca image and no starter preview", async () => {
