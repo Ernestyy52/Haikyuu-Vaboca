@@ -21,6 +21,7 @@ import { LobbyScreen, type OnlineRoom } from "./components/LobbyScreen";
 import { MatchScreen } from "./components/MatchScreen";
 import { CollectionScreen } from "./components/CollectionScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { assetUrl } from "./asset-url";
 import { STARTER_DECKS } from "@/lib/starter-decks";
 import {
@@ -43,6 +44,14 @@ interface MatchConfig {
 }
 
 export default function Home() {
+  return (
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  );
+}
+
+function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [deck, setDeck] = useState<string[]>(createDefaultDeck);
   const [deckName, setDeckName] = useState("All Court 40");

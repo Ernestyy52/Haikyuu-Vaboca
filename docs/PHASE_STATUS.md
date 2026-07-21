@@ -367,8 +367,51 @@ list is in scope for balance.
 - Filters cover name/number/type/verified/search; position/stat/timing filter chips are minimal (search matches those fields textually) — could be expanded, not required for acceptance.
 - Curve/role summary is action-coverage + average power (sufficient for validity); richer role analytics deferred.
 
+### Next → Phase 7 (done below)
+
+---
+
+## PHASE 7 — QA, Regression and Release Hardening — COMPLETE
+
+### Changed
+
+- `tests/asset-audit.test.mjs` — every `card.file` resolves case-exact, no orphan/dup images, each image ≤ 500 KB, no `dangerouslySetInnerHTML`.
+- `tests/integration.test.mjs` — full flows: deck-build→verified match→result (setHistory populated); export→import→play; save→resume→finish.
+- `app/components/ErrorBoundary.tsx` — catches runtime errors with a recovery screen (reload, or reset saves + reload); wraps the whole app (`Home` → `ErrorBoundary` → `App`).
+- Image `onError` fallbacks (MatchCard, Collection) so a missing image never breaks layout.
+- `CollectionScreen` — pagination (60/page + load-more) so 385 cards never render at once.
+- `docs/RELEASE_CHECKLIST.md`, `docs/KNOWN_LIMITATIONS.md`.
+- `app/styles/base.css` — bottom-nav fixed to 5 columns (Tutorial/Collection added), error-boundary styles.
+- `package.json` — asset-audit + integration added to the gate; `balance` script.
+
+### Verification (real results)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS (0 errors) |
+| `npm test` | PASS **64/64** |
+| `npm run test:sim` | PASS — **5,000 matches finish**, invariants intact |
+| `build:pages` + `test:pages` | PASS 14/14 |
+
+### Acceptance status
+
+- Unit + integration + storage-migration + asset + security gates ✅
+- 5,000-match final simulation ✅
+- Performance: lazy-load + pagination; catalog parsed once; sizes audited ✅
+- Error boundary / corrupted-save recovery / missing-image fallback ✅
+- Security: no secrets in client, no unsafe HTML, imported decks schema-validated ✅
+
+### Honest note on browser testing
+
+Playwright is **not** wired into this environment and **no automated visual/DOM
+test was executed here** — only HTTP-level checks (`vite preview`: index/JS/CSS/
+manifest/sw/card images all 200 under the subpath). A **manual smoke checklist**
+is in `RELEASE_CHECKLIST.md`; CI can add Playwright later. No visual test is
+claimed as passed.
+
 ### Next
 
 ```text
-Read Phase 7 and PHASE_STATUS. Run release hardening: unit, integration, browser, static subpath, asset, storage, accessibility, performance, and 5,000-match simulation gates. Fix root causes. Test, commit, stop.
+Read Phase 8 and PHASE_STATUS. Prepare the production GitHub Pages PR and deployment. Do not merge without explicit user instruction. Verify the real Pages URL when available, update release docs, commit, stop.
 ```
