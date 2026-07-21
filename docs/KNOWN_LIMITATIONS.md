@@ -25,8 +25,9 @@ single-player experience.
 
 ## UI / platform
 
-- **Sound**: settings + volume/mute exist, but **no audio assets are bundled**
-  (avoids licensing). The toggle controls future self-generated SFX.
+- **Sound**: self-generated Web Audio SFX (no bundled assets → no licensing) for
+  card play / serve / win / lose, gated by the sound + volume settings. Minimal
+  by design; richer audio is future work.
 - **In-match card zoom / per-card effect popover** is minimal; full card details
   live in the Collection.
 - **Online / Social / PvP** is intentionally out of scope for v1 and shown as

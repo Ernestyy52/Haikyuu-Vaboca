@@ -24,6 +24,7 @@ import { SettingsScreen } from "./components/SettingsScreen";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { assetUrl } from "./asset-url";
 import { STARTER_DECKS } from "@/lib/starter-decks";
+import { playSfx, type SfxName } from "@/lib/sfx";
 import {
   DEFAULT_SETTINGS,
   STORAGE_KEYS,
@@ -70,6 +71,7 @@ function App() {
   // Tracks whether a match has existed this session, so the persist effect never
   // deletes the saved match on the initial render (before resume hydrates it).
   const hadMatchRef = useRef(false);
+  const prevStatusRef = useRef<string>("none");
 
   useEffect(() => {
     try {
@@ -139,6 +141,16 @@ function App() {
     const timer = window.setTimeout(() => setToast(""), 2200);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  // Victory/defeat cue when a match ends, whoever ended it (player or AI move).
+  useEffect(() => {
+    const status = match?.status ?? "none";
+    if (status === "finished" && prevStatusRef.current !== "finished") {
+      sfx(match?.winner === "p1" ? "win" : "lose");
+    }
+    prevStatusRef.current = status;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- sfx reads latest settings via closure; only react to match changes
+  }, [match]);
 
   // Persist the current AI match so it can be resumed after a reload. Online
   // matches live server-side and are never written to local storage.
@@ -227,16 +239,21 @@ function App() {
     scrollTop();
   };
 
+  const sfx = (name: SfxName) =>
+    playSfx(name, { enabled: settings.sound, volume: settings.volume });
+
   const updateSettings = (patch: Partial<AppSettings>) => {
-    setSettings((current) => {
-      const next = { ...current, ...patch };
-      try {
-        localStorage.setItem(STORAGE_KEYS.settings, serializeSettings(next));
-      } catch {
-        // ignore storage failure
-      }
-      return next;
-    });
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    try {
+      localStorage.setItem(STORAGE_KEYS.settings, serializeSettings(next));
+    } catch {
+      // ignore storage failure
+    }
+    // Audible confirmation when adjusting sound (also a valid user gesture).
+    if (next.sound && (patch.sound === true || patch.volume !== undefined)) {
+      playSfx("tap", { enabled: true, volume: next.volume });
+    }
   };
 
   // Tutorial: a real match against a gentle Rookie AI, with coach hints. Uses
@@ -337,7 +354,11 @@ function App() {
     if (!match) return;
     if (!__ONLINE_ENABLED__ || !onlineRoom) {
       try {
-        setMatch(applyCommand(match, "p1", command));
+        const next = applyCommand(match, "p1", command);
+        setMatch(next);
+        if (next.status !== "finished") {
+          sfx(command.type === "playCard" && match.phase === "serve" ? "serve" : "tap");
+        }
       } catch (error) {
         setToast(error instanceof Error ? error.message : "ดำเนินคำสั่งไม่สำเร็จ");
       }
