@@ -282,8 +282,49 @@ multiple blockers (via block plays + finishBlock), effect targets/choices
 - Settings persist (schema + defaults) but the Settings **screen/audio** UI is Phase 5.
 - AI difficulty tiers differ in policy but are not yet win-rate tuned (Phase 6 balance).
 
+### Next → Phase 5 (done below)
+
+---
+
+## PHASE 5 — UX, Tutorial, Mobile, Game Feel — COMPLETE
+
+### Changed
+
+- `lib/view-model.ts` + `tests/view-model.test.mjs` — derived, presentation-only match summary (Thai phase label, turn owner, coaching instruction, offense/defense read from `pending`). UI formats this; it never recomputes rules.
+- Tutorial — `startTutorial()` runs a real match vs a gentle Rookie AI on verified starter decks with a coach banner (reuses the engine + match UI, no duplicated rules). Reachable from nav.
+- `app/components/SettingsScreen.tsx` — sound toggle, volume, reduce-motion toggle, player rename, and the fan-made **non-commercial disclaimer + credits**.
+- `app/components/CollectionScreen.tsx` — browse all 385 cards with search + Verified/Sandbox badges (Verified pool surfaced in the UI).
+- `app/components/MatchScreen.tsx` — coach/info strip (view-model), offense/defense numbers, expandable match log; result screen already enriched in Phase 4.
+- `app/components/Shell.tsx` — nav entries for Tutorial / Collection / Settings (desktop + mobile).
+- `app/page.tsx` — settings load/persist, `updateSettings`, tutorial launch, reduced-motion attribute on the shell, new screen routes.
+- CSS — reduced-motion honoring the in-app toggle (OS `prefers-reduced-motion` already present), accessible toggle switch, coach/info strip, match log, settings + collection layouts.
+
+### Verification (real results)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS (0 errors; 4 `<img>` advisories) |
+| `npm test` | PASS **51/51** |
+| `build:pages` + `test:pages` | PASS 14/14; static bundle serves 200 with tutorial/settings/collection compiled in |
+
+### Acceptance status
+
+- Interactive Tutorial plays a full match to completion ✅ (real engine + coach; same completion guarantee as starter decks)
+- UI reads a derived view model, does not recompute rules ✅ (`describeMatch`, tested)
+- Reduced motion ✅ (OS media query + in-app toggle)
+- Accessibility: `:focus-visible`, 44px targets, ARIA switches/labels, non-color Verified/Sandbox badges ✅ (base CSS already had focus + 44px)
+- Mobile responsive: existing responsive layout retained; new screens use fluid grids/max-widths ✅
+
+### Known limitations
+
+- Card zoom + per-card effect/timing popover in-match is minimal (Collection shows details; deck builder detail is Phase 6). 
+- Audio: settings + volume/mute plumbing exist, but no sound assets are bundled (avoids licensing); actual SFX deferred (would be self-generated WebAudio) — the toggle is honest about controlling future sound.
+- Lighthouse/performance budget not yet recorded — Phase 7.
+- Visual click-through not automated yet — Phase 7 Playwright.
+
 ### Next
 
 ```text
-Read Phase 5 and PHASE_STATUS. Make the game teachable, responsive, accessible, and polished without duplicating rules in UI. Add tutorial and game-feel improvements. Test, commit, stop.
+Read Phase 6 and PHASE_STATUS. Finish deck-building UX, verified validation, starter decks, import/export, diagnostics, and balance simulations. Do not alter official rules for balance. Test, commit, stop.
 ```

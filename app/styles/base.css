@@ -411,3 +411,50 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* In-app "reduce motion" toggle mirrors the OS preference. */
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Accessible on/off switch used in Settings and toolbars. */
+.toggle {
+  width: 52px;
+  min-width: 52px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background 0.2s ease;
+}
+.toggle i {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s ease;
+}
+.toggle.is-on {
+  background: var(--orange);
+}
+.toggle.is-on i {
+  transform: translateX(22px);
+}
+.chip-toggle {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  color: var(--muted);
+}
+.chip-toggle.is-on {
+  border-color: var(--orange);
+  color: var(--orange);
+  background: rgba(242, 105, 34, 0.12);
+}

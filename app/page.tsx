@@ -19,12 +19,17 @@ import { DeckBuilder } from "./components/DeckBuilder";
 import { PlayScreen } from "./components/PlayScreen";
 import { LobbyScreen, type OnlineRoom } from "./components/LobbyScreen";
 import { MatchScreen } from "./components/MatchScreen";
+import { CollectionScreen } from "./components/CollectionScreen";
+import { SettingsScreen } from "./components/SettingsScreen";
 import { assetUrl } from "./asset-url";
+import { STARTER_DECKS } from "@/lib/starter-decks";
 import {
+  DEFAULT_SETTINGS,
   STORAGE_KEYS,
   deserializeMatch,
   deserializeSettings,
   serializeMatch,
+  serializeSettings,
   type AppSettings,
 } from "@/lib/save-state";
 
@@ -45,7 +50,8 @@ export default function Home() {
   const [difficulty, setDifficulty] = useState<Difficulty>("pro");
   const [match, setMatch] = useState<MatchState | null>(null);
   const [matchConfig, setMatchConfig] = useState<MatchConfig | null>(null);
-  const [settings, setSettings] = useState<AppSettings | null>(null);
+  const [tutorialActive, setTutorialActive] = useState(false);
+  const [settings, setSettings] = useState<AppSettings>({ ...DEFAULT_SETTINGS });
   const [onlineRoom, setOnlineRoom] = useState<OnlineRoom | null>(null);
   const [onlineBusy, setOnlineBusy] = useState(false);
   const [onlineError, setOnlineError] = useState("");
@@ -192,13 +198,56 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, [onlineRoom, pollRoom]);
 
+  const scrollTop = () =>
+    window.scrollTo({ top: 0, behavior: settings.reducedMotion ? "auto" : "smooth" });
+
   const navigate = (next: Screen) => {
+    if (next === "tutorial") return startTutorial();
     if (next !== "match") {
       setMatch(null);
       setOnlineRoom(null);
+      setTutorialActive(false);
     }
     setScreen(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollTop();
+  };
+
+  const updateSettings = (patch: Partial<AppSettings>) => {
+    setSettings((current) => {
+      const next = { ...current, ...patch };
+      try {
+        localStorage.setItem(STORAGE_KEYS.settings, serializeSettings(next));
+      } catch {
+        // ignore storage failure
+      }
+      return next;
+    });
+  };
+
+  // Tutorial: a real match against a gentle Rookie AI, with coach hints. Uses
+  // verified starter decks so every phase is reachable and teachable.
+  const startTutorial = () => {
+    const p1DeckIds = STARTER_DECKS[0].cardIds;
+    const p2DeckIds = STARTER_DECKS[2].cardIds;
+    setDifficulty("rookie");
+    const next = createMatch(p1DeckIds, p2DeckIds, {
+      p1Name: playerName,
+      p2Name: "โค้ช AI",
+      seed: Date.now(),
+    });
+    setMatchConfig({
+      p1DeckIds: [...p1DeckIds],
+      p2DeckIds: [...p2DeckIds],
+      difficulty: "rookie",
+      aiStyle: "balance",
+      aiName: "โค้ช AI",
+      deckName: "บทเรียน",
+    });
+    setTutorialActive(true);
+    setMatch(next);
+    setOnlineRoom(null);
+    setScreen("match");
+    scrollTop();
   };
 
   const startAi = (style: AiStyle, level: Difficulty) => {
@@ -308,7 +357,7 @@ export default function Home() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-reduced-motion={settings.reducedMotion ? "true" : undefined}>
       <TopBar screen={screen} onNavigate={navigate} />
       {screen === "home" ? (
         <HomeScreen deck={deck} onNavigate={navigate}
@@ -323,6 +372,22 @@ export default function Home() {
         <DeckBuilder deck={deck} setDeck={setDeck}
           deckName={deckName} setDeckName={setDeckName}
           onPlay={() => navigate("play")} />
+      ) : null}
+      {screen === "collection" ? <CollectionScreen /> : null}
+      {screen === "settings" ? (
+        <SettingsScreen
+          settings={settings}
+          onChange={updateSettings}
+          playerName={playerName}
+          onRename={(name) => {
+            setPlayerName(name);
+            try {
+              localStorage.setItem(PROFILE_STORAGE, JSON.stringify({ name }));
+            } catch {
+              // ignore storage failure
+            }
+          }}
+        />
       ) : null}
       {screen === "play" ? (
         <PlayScreen deck={deck} deckName={deckName}
@@ -351,6 +416,7 @@ export default function Home() {
           onCommand={handleCommand}
           onRematch={onlineRoom ? undefined : rematch}
           onChangeDeck={onlineRoom ? undefined : () => navigate("decks")}
+          tutorial={tutorialActive}
           onExit={() => navigate("home")} />
       ) : null}
       <BottomNav screen={screen} onNavigate={navigate} />

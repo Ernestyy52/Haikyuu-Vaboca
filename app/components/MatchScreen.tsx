@@ -1,16 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import {
   getLegalCommands,
   type GameCommand,
   type MatchState,
   type PlayerKey,
 } from "@/lib/game-engine";
+import { describeMatch } from "@/lib/view-model";
 import { CourtView } from "./CourtView";
 import { PlayerHand } from "./PlayerHand";
 
 export function MatchScreen({
   match, playerKey, online, connection, onCommand, onExit, onRematch, onChangeDeck,
+  tutorial = false,
 }: {
   match: MatchState;
   playerKey: PlayerKey;
@@ -20,8 +23,11 @@ export function MatchScreen({
   onExit: () => void;
   onRematch?: () => void;
   onChangeDeck?: () => void;
+  tutorial?: boolean;
 }) {
   const state = match;
+  const view = describeMatch(state, playerKey);
+  const [logOpen, setLogOpen] = useState(false);
   const opponentKey: PlayerKey = playerKey === "p1" ? "p2" : "p1";
   const me = state.players[playerKey];
   const opponent = state.players[opponentKey];
@@ -71,6 +77,35 @@ export function MatchScreen({
       </section>
 
       <CourtView state={state} myTurn={myTurn} />
+
+      <section className={"match-info" + (tutorial ? " match-info--coach" : "")} aria-live="polite">
+        {tutorial ? <span className="match-info__badge">โค้ช</span> : null}
+        <p className="match-info__hint">{view.instruction}</p>
+        <div className="match-info__stats">
+          <span>แต้มบุก <b>{view.offensePower}</b></span>
+          {state.phase === "block" ? (
+            <span>พลังบล็อก <b>{view.defenseProgress}</b></span>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="match-log">
+        <button
+          type="button"
+          className="match-log__toggle"
+          aria-expanded={logOpen}
+          onClick={() => setLogOpen((open) => !open)}
+        >
+          {logOpen ? "ซ่อนบันทึกการเล่น" : "ดูบันทึกการเล่น"}
+        </button>
+        {logOpen ? (
+          <ol className="match-log__list">
+            {state.events.slice(-12).map((event, index) => (
+              <li key={state.events.length - 12 + index}>{event.message}</li>
+            ))}
+          </ol>
+        ) : null}
+      </section>
 
       {myTurn && !pendingChoice ? (
         <section className="match-controls" aria-label="คำสั่งการแข่งขัน">
