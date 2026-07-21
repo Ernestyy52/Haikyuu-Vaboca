@@ -1,98 +1,89 @@
-# vinext-starter
+# HAIKYU CARD ARENA — Vaboca (fan-made)
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+A mobile-first volleyball **card game** you play against an AI, running as a 100%
+static site on GitHub Pages. Build a deck, pick an opponent, and play a full BREAK
+rally match — no server, no login, works offline as a PWA.
 
-## Prerequisites
+> ▶ **Play:** https://ernestyy52.github.io/Haikyuu-Vaboca/
+> _(published from `main` via GitHub Actions once Pages is enabled — see Deployment)_
 
-- Node.js `>=22.13.0`
+Fan-made, non-commercial, educational prototype. Not affiliated with or endorsed
+by any rights holder. See [Disclaimer](#disclaimer).
 
-## Quick Start
+## Features
+
+- **Full single-player match loop** — Home → Deck Builder → AI Match → Result → Rematch, with no dead-ends.
+- **Interactive Tutorial** — a real guided match against a gentle AI with a coach banner.
+- **Deterministic, seeded rules engine** — the engine is the single source of truth; the UI never recomputes rules. Proven by a 5,000-match simulation gate with card-conservation and no-dead-end invariants.
+- **Verified Mode** — decks use only cards whose behavior is fully modeled, so no effect is ever silently wrong. Everything else is playable in **Sandbox** (clearly badged).
+- **3 AI tiers** (Rookie / Pro / Champion) using the same legal-command API as the player, with a proven no-hidden-information guarantee.
+- **Deck Builder** — realtime diagnostics (action coverage, forced-Lost risk), 6 verified starter decks, import/export JSON, search + filters.
+- **Save / resume / rematch** — versioned local storage with ruleset/catalog guards.
+- **PWA** — installable, offline app shell, subpath-safe under `/Haikyuu-Vaboca/`.
+- **Accessible & responsive** — 320px→desktop, keyboard focus, reduced-motion, Thai-first UI.
+
+## Controls
+
+- Tap a highlighted card to play it into the current phase (serve / receive / toss / attack / block).
+- On defense, choose **Receive** (draw + counter) or **Block** (stack blockers, then confirm).
+- The match info strip shows the current phase, offense/defense power, and a coaching hint; expand the match log to review the rally.
+
+## Local setup
 
 ```bash
-npm install
-npm run dev
-npm run build
+npm ci
+npm run dev            # local dev (vinext)
 ```
 
-This starter does not use `wrangler.jsonc`.
+## Build & test
 
-## Included Shape
-
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```bash
+npm run lint           # eslint (0 errors)
+npx tsc --noEmit       # typecheck
+npm test               # build + 64 tests incl. a 1,000-match simulation
+npm run test:sim       # 5,000-match final simulation gate
+npm run build:pages    # static GitHub Pages artifact -> dist-pages/
+npm run test:pages     # static-contract checks (subpath, no /api, versioned SW)
+npm run preview:pages  # serve dist-pages locally under /Haikyuu-Vaboca/
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+Generated reports: `npm run matrix` (card support), `npm run balance` (starter win rates).
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+## Verified Mode vs Sandbox
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+The catalog has 385 cards. Only the **129 pure-stat cards** are Verified — they
+play entirely by the core rules, so a Verified deck triggers **zero effect
+resolution** and can never diverge from the rules. The remaining 256 cards carry
+ability text (mostly the unmodeled **Guts** system) and are **Sandbox-only** with
+a badge. This is a deliberate correctness-over-coverage choice; details in
+[`docs/EFFECT_ENGINE_REPORT.md`](docs/EFFECT_ENGINE_REPORT.md).
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+## Deployment (GitHub Pages)
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
+Deploy is automated by [`.github/workflows/pages.yml`](.github/workflows/pages.yml):
+lint → typecheck → test → `build:pages` → `test:pages` → upload → deploy.
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+One-time repo setup: **Settings → Pages → Build and deployment → Source: GitHub
+Actions**. Then every push to `main` publishes the site. The artifact contains no
+server code, `/api`, or secrets (enforced by `test:pages`).
 
-## Useful Commands
+## Documentation
 
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+- [`docs/PHASE_STATUS.md`](docs/PHASE_STATUS.md) — build history and per-phase status
+- [`docs/CORE_STATE_MACHINE.md`](docs/CORE_STATE_MACHINE.md) — rules & state machine
+- [`docs/EFFECT_ENGINE_REPORT.md`](docs/EFFECT_ENGINE_REPORT.md) — verified pool & effects
+- [`docs/BALANCE_REPORT.md`](docs/BALANCE_REPORT.md) — starter-deck balance
+- [`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md) · [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md)
 
-## Learn More
+## Future online (not in v1)
 
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+Online lobby / 8-bit avatars / PvP are **not** implemented in v1 and appear as
+"Online mode — coming later". The forward-looking architecture is documented (only)
+in [`docs/FUTURE_ONLINE_ARCHITECTURE.md`](docs/FUTURE_ONLINE_ARCHITECTURE.md).
+
+## Disclaimer
+
+This is a fan-made, non-commercial, educational prototype. All original
+intellectual property — including characters, artwork, and the official card game
+— belongs to its respective rights holders. This project is not affiliated with,
+sponsored by, or endorsed by any of them, and is not for sale.

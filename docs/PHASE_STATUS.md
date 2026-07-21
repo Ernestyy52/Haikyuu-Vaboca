@@ -410,8 +410,48 @@ manifest/sw/card images all 200 under the subpath). A **manual smoke checklist**
 is in `RELEASE_CHECKLIST.md`; CI can add Playwright later. No visual test is
 claimed as passed.
 
+### Next → Phase 8 (done below)
+
+---
+
+## PHASE 8 — GitHub Pages Production Release — LOCAL PREP COMPLETE (deploy pending user)
+
+### Changed
+
+- `README.md` — full project README: play link, features, controls, local setup, build/test, Verified Mode, deployment, disclaimer, future-online note (replaced the vinext boilerplate).
+- `docs/PR_BODY.md` — ready-to-use PR description (summary, test evidence, known limitations, deploy steps).
+
+### Verified locally
+
+- GitHub Actions workflow (`.github/workflows/pages.yml`) has correct permissions (`pages: write`, `id-token: write`), `concurrency`, and the full gate before upload/deploy. ✅
+- Static artifact scan: **no `/api`, no server/D1/secret refs** in `dist-pages` (also enforced by `test:pages`). ✅
+- Remote is `origin` → `Ernestyy52/Haikyuu-Vaboca`.
+
+### Requires the user (outward-facing — intentionally NOT done by me)
+
+Per the plan (merge only on user command) and because these are outward actions,
+I stopped short of pushing/opening/merging/deploying. Exact steps:
+
+```bash
+# 1) push the feature branch
+git push -u origin feature/core-game-v1-pages
+# 2) open the PR (body ready in docs/PR_BODY.md)
+gh pr create --base main --head feature/core-game-v1-pages \
+  --title "Core game v1 — static GitHub Pages edition" --body-file docs/PR_BODY.md
+# 3) in GitHub: Settings → Pages → Source: GitHub Actions
+# 4) after review, merge to main (this triggers the deploy)
+# 5) tag the release
+git tag v1.0.0-pages && git push origin v1.0.0-pages
+```
+
+### Live-URL verification (blocked until deployed)
+
+Cannot verify `https://ernestyy52.github.io/Haikyuu-Vaboca/` (HTTP 200, CSS/JS/
+cards, Home/Tutorial/Deck/Match, deep-link refresh, PWA) until the deploy runs.
+Use the manual smoke checklist in `docs/RELEASE_CHECKLIST.md` after deploy.
+
 ### Next
 
 ```text
-Read Phase 8 and PHASE_STATUS. Prepare the production GitHub Pages PR and deployment. Do not merge without explicit user instruction. Verify the real Pages URL when available, update release docs, commit, stop.
+Read Phase 9 and PHASE_STATUS. Write FUTURE_ONLINE_ARCHITECTURE.md only. Do not implement, merge, expose, or enable Social Lobby/PvP. Commit documentation and stop.
 ```
