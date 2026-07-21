@@ -73,6 +73,9 @@ function App() {
   const hadMatchRef = useRef(false);
   const prevStatusRef = useRef<string>("none");
 
+  const sfx = (name: SfxName) =>
+    playSfx(name, { enabled: settings.sound, volume: settings.volume });
+
   useEffect(() => {
     try {
       const savedDeck = JSON.parse(localStorage.getItem(DECK_STORAGE) || "null");
@@ -238,9 +241,6 @@ function App() {
     setScreen(next);
     scrollTop();
   };
-
-  const sfx = (name: SfxName) =>
-    playSfx(name, { enabled: settings.sound, volume: settings.volume });
 
   const updateSettings = (patch: Partial<AppSettings>) => {
     const next = { ...settings, ...patch };
