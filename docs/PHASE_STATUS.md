@@ -71,8 +71,57 @@ Current app is **Next.js 16 via `vinext` 0.0.50 + Cloudflare Worker + D1**, not 
 
 ### No gameplay behavior changed in Phase 0. Docs + branch only.
 
+### Next → Phase 1 (done below)
+
+---
+
+## PHASE 1 — GitHub Pages Static Foundation — COMPLETE
+
+### Approach
+
+`vinext`'s `output: "export"` is not viable here: `app/layout.tsx` and
+`app/chatgpt-auth.ts` use `next/headers` (dynamic) and `app/api/rooms` is a
+dynamic route — all reject static export. Instead, added a **dedicated Vite
+static SPA build** that renders the *existing* `<Home/>` client app unchanged
+(reuse, not duplication). Vite is already the underlying bundler, so
+`import.meta.env.BASE_URL` works in both the worker and Pages builds.
+
+### Changed
+
+- `vite.pages.config.ts` — static build: `base` (single source, default `/Haikyuu-Vaboca/`, overridable via `PAGES_BASE`), `__ONLINE_ENABLED__: false`, `@` alias, `outDir: dist-pages`.
+- `index.html` + `src/pages-main.tsx` — SPA shell + entry mounting `app/page.tsx`.
+- `app/asset-url.ts` — `assetUrl()` helper; all card `<img>` + the SW registration now resolve under `BASE_URL` (no hardcoded `/cards/...` or `/sw.js`).
+- `app/page.tsx` — online (`/api/rooms`) gated behind compile-time `__ONLINE_ENABLED__`; dead-code-eliminated from the static bundle.
+- `app/components/PlayScreen.tsx` — shows "โหมดออนไลน์ — เร็ว ๆ นี้" when online disabled.
+- `vite.config.ts` — worker build defines `__ONLINE_ENABLED__: true` (online kept).
+- `public/manifest.webmanifest`, `public/sw.js` — subpath-relative; SW resolves shell from its own scope, network-first HTML, cache bumped to `haikyu-card-arena-v3-pages`.
+- `scripts/postbuild-pages.mjs` (`.nojekyll` + `404.html` SPA fallback), `scripts/check-pages.mjs` (static contract checks).
+- `package.json` — `build:pages`, `test:pages`, `typecheck`, `preview:pages`.
+- `.github/workflows/pages.yml` — CI: ci → lint/typecheck/test → build:pages → test:pages → upload/deploy Pages.
+- `env.d.ts`, `.gitignore` (`/dist-pages/`), `tests/rendered-html.test.mjs` (subpath-safe manifest/SW assertions).
+
+### Verification (real results)
+
+| Command | Result |
+|---|---|
+| `npm run lint` | PASS (0 errors, 3 img warnings) |
+| `npx tsc --noEmit` | PASS |
+| `npm test` (worker build + 15 tests) | PASS 15/15 |
+| `npm run build:pages` | PASS (dist-pages: index.html, assets, cards, 404.html, .nojekyll) |
+| `npm run test:pages` | PASS 14/14 static checks — incl. **no `/api/rooms` in static runtime** |
+| Local subpath serve (`vite preview`) | index/JS/manifest/sw.js/card image all HTTP 200 under `/Haikyuu-Vaboca/` |
+
+### Known limitations / backlog
+
+- Static JS bundle ~1.2 MB (gzip ~187 kB) because `cards.json` (385 cards) is inlined. Fine for v1; **lazy-load / code-split deferred to Phase 7** (matches its "avoid rendering 385 full-size cards / large JSON parse" task).
+- `OnlineSetup` component still ships in the static bundle (unreachable UI, no `/api/rooms`); acceptable.
+- Real Pages deploy not yet verified against the live URL — that is Phase 8 (workflow is in place and green locally).
+- `.github/workflows` may already contain other workflows; only added `pages.yml`. Repo Pages source must be set to "GitHub Actions" (Phase 8).
+
+### No gameplay behavior changed. Engine untouched.
+
 ### Next
 
 ```text
-Read Phase 1 and PHASE_STATUS. Make GitHub Pages a static, subpath-safe build with no runtime API dependency. Add tests and deployment workflow. Do not touch social features. Test, commit, stop.
+Read Phase 2 and PHASE_STATUS. Ultrathink about the official state machine, then implement core rules and invariants only. Manually port only proven core fixes from Draft PR #1. Add 1,000 seeded simulations. Test, commit, stop.
 ```

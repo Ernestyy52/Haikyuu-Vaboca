@@ -19,6 +19,7 @@ import { DeckBuilder } from "./components/DeckBuilder";
 import { PlayScreen } from "./components/PlayScreen";
 import { LobbyScreen, type OnlineRoom } from "./components/LobbyScreen";
 import { MatchScreen } from "./components/MatchScreen";
+import { assetUrl } from "./asset-url";
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -54,7 +55,9 @@ export default function Home() {
     }
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+      navigator.serviceWorker
+        .register(assetUrl("sw.js"), { scope: assetUrl("") })
+        .catch(() => undefined);
     }
     const captureInstall = (event: Event) => {
       event.preventDefault();
@@ -93,6 +96,7 @@ export default function Home() {
   }, [match, onlineRoom, difficulty]);
 
   const pollRoom = useCallback(async (room: OnlineRoom) => {
+    if (!__ONLINE_ENABLED__) return;
     try {
       const response = await fetch(
         "/api/rooms?code=" + encodeURIComponent(room.code) +
@@ -143,6 +147,7 @@ export default function Home() {
   };
 
   const roomRequest = async (body: Record<string, unknown>) => {
+    if (!__ONLINE_ENABLED__) return;
     setOnlineBusy(true);
     setOnlineError("");
     try {
@@ -175,7 +180,7 @@ export default function Home() {
 
   const handleCommand = async (command: GameCommand) => {
     if (!match) return;
-    if (!onlineRoom) {
+    if (!__ONLINE_ENABLED__ || !onlineRoom) {
       try {
         setMatch(applyCommand(match, "p1", command));
       } catch (error) {
@@ -230,6 +235,7 @@ export default function Home() {
       ) : null}
       {screen === "play" ? (
         <PlayScreen deck={deck} deckName={deckName}
+          onlineEnabled={__ONLINE_ENABLED__}
           onStartAi={startAi} busy={onlineBusy} error={onlineError}
           onCreateRoom={(name) =>
             roomRequest({ action: "create", playerName: name, deckIds: deck })
@@ -238,7 +244,7 @@ export default function Home() {
             roomRequest({ action: "join", code, playerName: name, deckIds: deck })
           } />
       ) : null}
-      {screen === "lobby" && onlineRoom ? (
+      {__ONLINE_ENABLED__ && screen === "lobby" && onlineRoom ? (
         <LobbyScreen room={onlineRoom}
           onCopy={async () => {
             await navigator.clipboard?.writeText(onlineRoom.code);

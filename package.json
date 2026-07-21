@@ -11,7 +11,11 @@
     "start": "vinext start",
     "test": "npm run build && node --test --experimental-test-isolation=none tests/game-engine.test.mjs tests/rendered-html.test.mjs",
     "test:engine": "node --test --experimental-test-isolation=none tests/game-engine.test.mjs",
-    "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
+    "typecheck": "tsc --noEmit",
+    "build:pages": "vite build --config vite.pages.config.ts && node scripts/postbuild-pages.mjs",
+    "test:pages": "node scripts/check-pages.mjs",
+    "preview:pages": "vite preview --config vite.pages.config.ts --outDir dist-pages",
+    "lint": "eslint . --ignore-pattern dist --ignore-pattern dist-pages --ignore-pattern .next",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
