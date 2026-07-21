@@ -10,7 +10,7 @@ import { CourtView } from "./CourtView";
 import { PlayerHand } from "./PlayerHand";
 
 export function MatchScreen({
-  match, playerKey, online, connection, onCommand, onExit,
+  match, playerKey, online, connection, onCommand, onExit, onRematch, onChangeDeck,
 }: {
   match: MatchState;
   playerKey: PlayerKey;
@@ -18,6 +18,8 @@ export function MatchScreen({
   connection: string;
   onCommand: (command: GameCommand) => void;
   onExit: () => void;
+  onRematch?: () => void;
+  onChangeDeck?: () => void;
 }) {
   const state = match;
   const opponentKey: PlayerKey = playerKey === "p1" ? "p2" : "p1";
@@ -136,9 +138,44 @@ export function MatchScreen({
               LOST {me.lostSets || 0} - {opponent.lostSets || 0}
               {" · "}แพ้เมื่อ LOST ครบ 3 ครั้ง
             </p>
-            <button className="button button--primary button--large" onClick={onExit}>
-              กลับหน้าหลัก
-            </button>
+
+            {state.setHistory && state.setHistory.length > 0 ? (
+              <ol className="result-history" aria-label="ประวัติการเสีย Set">
+                {state.setHistory.map((set) => (
+                  <li key={set.setNumber}>
+                    <b>เซต {set.setNumber}</b>
+                    <span>
+                      {(set.winner === playerKey ? me.name : opponent.name) || set.winner}{" "}
+                      ชนะ · {set.reason}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+
+            {state.events && state.events.length > 0 ? (
+              <ul className="result-rally" aria-label="เหตุการณ์สำคัญท้ายเกม">
+                {state.events.slice(-4).map((event, index) => (
+                  <li key={state.events.length - 4 + index}>{event.message}</li>
+                ))}
+              </ul>
+            ) : null}
+
+            <div className="result-actions">
+              {onRematch ? (
+                <button className="button button--primary button--large" onClick={onRematch}>
+                  แข่งใหม่อีกครั้ง
+                </button>
+              ) : null}
+              {onChangeDeck ? (
+                <button className="button button--ghost" onClick={onChangeDeck}>
+                  เปลี่ยนเด็ค
+                </button>
+              ) : null}
+              <button className="button button--ghost" onClick={onExit}>
+                กลับหน้าหลัก
+              </button>
+            </div>
           </section>
         </div>
       ) : null}

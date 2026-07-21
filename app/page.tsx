@@ -20,6 +20,22 @@ import { PlayScreen } from "./components/PlayScreen";
 import { LobbyScreen, type OnlineRoom } from "./components/LobbyScreen";
 import { MatchScreen } from "./components/MatchScreen";
 import { assetUrl } from "./asset-url";
+import {
+  STORAGE_KEYS,
+  deserializeMatch,
+  deserializeSettings,
+  serializeMatch,
+  type AppSettings,
+} from "@/lib/save-state";
+
+interface MatchConfig {
+  p1DeckIds: string[];
+  p2DeckIds: string[];
+  difficulty: Difficulty;
+  aiStyle: AiStyle;
+  aiName: string;
+  deckName: string;
+}
 
 export default function Home() {
   const [screen, setScreen] = useState<Screen>("home");
@@ -28,6 +44,8 @@ export default function Home() {
   const [playerName, setPlayerName] = useState("ผู้เล่น 1");
   const [difficulty, setDifficulty] = useState<Difficulty>("pro");
   const [match, setMatch] = useState<MatchState | null>(null);
+  const [matchConfig, setMatchConfig] = useState<MatchConfig | null>(null);
+  const [settings, setSettings] = useState<AppSettings | null>(null);
   const [onlineRoom, setOnlineRoom] = useState<OnlineRoom | null>(null);
   const [onlineBusy, setOnlineBusy] = useState(false);
   const [onlineError, setOnlineError] = useState("");
@@ -48,8 +66,31 @@ export default function Home() {
         if (savedDeck.name) setDeckName(savedDeck.name);
       }
       if (savedProfile?.name) setPlayerName(savedProfile.name);
-      const requested = new URLSearchParams(window.location.search).get("screen");
-      if (requested === "play" || requested === "decks") setScreen(requested);
+      setSettings(deserializeSettings(localStorage.getItem(STORAGE_KEYS.settings)));
+
+      // Resume an in-progress AI match if the save is compatible with this build.
+      const resume = deserializeMatch(localStorage.getItem(STORAGE_KEYS.match));
+      if (resume.status === "ok") {
+        const { record } = resume;
+        setMatch(record.match);
+        setMatchConfig({
+          p1DeckIds: record.p1DeckIds,
+          p2DeckIds: record.p2DeckIds,
+          difficulty: record.difficulty as Difficulty,
+          aiStyle: record.aiStyle as AiStyle,
+          aiName: record.aiName,
+          deckName: record.deckName,
+        });
+        setDifficulty(record.difficulty as Difficulty);
+        setScreen("match");
+      } else {
+        if (resume.status === "incompatible") {
+          localStorage.removeItem(STORAGE_KEYS.match);
+          setToast("บันทึกเดิมใช้ไม่ได้: " + resume.reason);
+        }
+        const requested = new URLSearchParams(window.location.search).get("screen");
+        if (requested === "play" || requested === "decks") setScreen(requested);
+      }
     } catch {
       setDeck(createDefaultDeck());
     }
@@ -80,6 +121,32 @@ export default function Home() {
     const timer = window.setTimeout(() => setToast(""), 2200);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  // Persist the current AI match so it can be resumed after a reload. Online
+  // matches live server-side and are never written to local storage.
+  useEffect(() => {
+    if (onlineRoom) return;
+    try {
+      if (match && matchConfig) {
+        localStorage.setItem(
+          STORAGE_KEYS.match,
+          serializeMatch({
+            difficulty: matchConfig.difficulty,
+            deckName: matchConfig.deckName,
+            aiName: matchConfig.aiName,
+            aiStyle: matchConfig.aiStyle,
+            p1DeckIds: matchConfig.p1DeckIds,
+            p2DeckIds: matchConfig.p2DeckIds,
+            match,
+          })
+        );
+      } else if (!match) {
+        localStorage.removeItem(STORAGE_KEYS.match);
+      }
+    } catch {
+      // Storage may be unavailable (private mode); ignore.
+    }
+  }, [match, matchConfig, onlineRoom]);
 
   useEffect(() => {
     if (!match || onlineRoom || match.status === "finished" ||
@@ -136,14 +203,38 @@ export default function Home() {
 
   const startAi = (style: AiStyle, level: Difficulty) => {
     setDifficulty(level);
-    const next = createMatch(deck, buildPresetDeck(style), {
+    const aiName = AI_PRESETS.find((item) => item.id === style)?.name || "AI";
+    const p2DeckIds = buildPresetDeck(style);
+    const next = createMatch(deck, p2DeckIds, {
       p1Name: playerName,
-      p2Name: AI_PRESETS.find((item) => item.id === style)?.name || "AI",
+      p2Name: aiName,
       seed: Date.now(),
+    });
+    setMatchConfig({
+      p1DeckIds: [...deck],
+      p2DeckIds,
+      difficulty: level,
+      aiStyle: style,
+      aiName,
+      deckName,
     });
     setMatch(next);
     setOnlineRoom(null);
     setScreen("match");
+  };
+
+  const rematch = () => {
+    if (!matchConfig) return navigate("play");
+    const next = createMatch(matchConfig.p1DeckIds, matchConfig.p2DeckIds, {
+      p1Name: playerName,
+      p2Name: matchConfig.aiName,
+      seed: Date.now(),
+    });
+    setDifficulty(matchConfig.difficulty);
+    setMatch(next);
+    setOnlineRoom(null);
+    setScreen("match");
+    window.scrollTo({ top: 0, behavior: settings?.reducedMotion ? "auto" : "smooth" });
   };
 
   const roomRequest = async (body: Record<string, unknown>) => {
@@ -258,6 +349,8 @@ export default function Home() {
           online={Boolean(onlineRoom)}
           connection={onlineError ? "กำลังเชื่อมต่อใหม่" : "เชื่อมต่อแล้ว"}
           onCommand={handleCommand}
+          onRematch={onlineRoom ? undefined : rematch}
+          onChangeDeck={onlineRoom ? undefined : () => navigate("decks")}
           onExit={() => navigate("home")} />
       ) : null}
       <BottomNav screen={screen} onNavigate={navigate} />

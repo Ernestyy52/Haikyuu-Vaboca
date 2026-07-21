@@ -228,8 +228,62 @@ Verified match. Everything else stays playable in Sandbox.
 - 256 cards remain Sandbox-only until then.
 - UI surfacing of verified/sandbox is Phase 5/6.
 
+### Next → Phase 4 (done below)
+
+---
+
+## PHASE 4 — AI, Save/Resume and Complete Match Loop — COMPLETE
+
+### Approach
+
+`chooseAiCommand` (rookie/pro/champion) already used the legal command API. Phase 4
+**proved** its correctness (legality, no cheating, completion) and built the
+missing loop: versioned save/resume, rematch, and a full result screen.
+
+### Mulligan note
+
+The current ruleset/engine has **no mulligan step** (`createMatch` draws 6, no
+redraw phase). Inventing one would be guessing rules, so AI-mulligan is N/A. The
+AI *does* choose every decision the engine actually exposes: defense route,
+multiple blockers (via block plays + finishBlock), effect targets/choices
+(`resolveChoice`), and event timing (modeled-event preference).
+
+### Changed
+
+- `lib/save-state.ts` — versioned schema (profile/deck/settings/match), `serializeMatch`/`deserializeMatch` with ruleset+catalog+schema guards and a forward-migration scaffold; settings with defaults/clamping. Pure + unit-tested.
+- `app/page.tsx` — persist the current AI match; resume a compatible save on load (incompatible → clear + toast); `matchConfig` state; `rematch()` re-creates with same decks and no reload; loads settings.
+- `app/components/MatchScreen.tsx` — result screen now shows Lost/Set history, recent rally events, and Rematch / Change Deck / Home actions.
+- `app/styles/match.css` — styles for the richer result screen.
+- `tests/ai.test.mjs` — AI legality for all difficulties; **no hidden-information cheating** (scrambling opponent hidden zones never changes the AI's move); every starter deck finishes vs every difficulty.
+- `tests/save-state.test.mjs` — mid-match round-trip stays playable, ruleset/schema/corrupt guards, settings defaults.
+
+### Verification (real results)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS (0 errors) |
+| `npm test` | PASS **49/49** |
+| AI stress | every starter deck finishes vs rookie/pro/champion, invariants intact |
+| Hidden-info test | AI move is identical when opponent hidden hand/deck/set cards are scrambled |
+| Save/resume | mid-match state round-trips and plays to completion; ruleset/schema/corrupt → incompatible |
+| `build:pages` + `test:pages` | PASS 14/14; static bundle serves (200) with save-state compiled in |
+
+### Acceptance status
+
+- starter deck vs every AI level plays to finish ✅ (headless)
+- save/reload/resume mid key phases ✅ (storage layer tested; UI wired)
+- rematch without reload ✅ (state-based `rematch()`)
+- no hidden-info cheating ✅ (test)
+
+### Known limitations
+
+- Interactive resume/rematch UI verified via build + storage/AI tests, not yet a browser click-through (Phase 7 Playwright). Manual smoke recommended.
+- Settings persist (schema + defaults) but the Settings **screen/audio** UI is Phase 5.
+- AI difficulty tiers differ in policy but are not yet win-rate tuned (Phase 6 balance).
+
 ### Next
 
 ```text
-Read Phase 4 and PHASE_STATUS. Complete AI, save/resume, rematch, and full match loop using the same legal command API. Prove no hidden-information cheating. Test, commit, stop.
+Read Phase 5 and PHASE_STATUS. Make the game teachable, responsive, accessible, and polished without duplicating rules in UI. Add tutorial and game-feel improvements. Test, commit, stop.
 ```
