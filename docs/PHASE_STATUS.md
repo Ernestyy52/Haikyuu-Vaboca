@@ -323,8 +323,52 @@ multiple blockers (via block plays + finishBlock), effect targets/choices
 - Lighthouse/performance budget not yet recorded — Phase 7.
 - Visual click-through not automated yet — Phase 7 Playwright.
 
+### Next → Phase 6 (done below)
+
+---
+
+## PHASE 6 — Deck Builder, Content and Balance Validation — COMPLETE
+
+### Changed
+
+- `lib/deck-analysis.ts` (+tests) — pure `analyzeDeck`: size/event/verified counts, per-action coverage, forced-Lost risk, core vs Verified validity, Thai issues. Reads engine rules, never re-implements them.
+- `lib/deck-io.ts` (+tests) — `exportDeck`/`importDeck` (schema `haikyu-card-arena-deck` v1); import is strict (unknown card / wrong size / event limit / unverified-in-Verified all rejected with a reason).
+- `app/components/DeckBuilder.tsx` — **Verified⇄Sandbox mode toggle**, realtime diagnostics (action coverage + forced-Lost risk + Verified count), starter-deck loader, import (file) / export (download+clipboard), "เฉพาะ Verified" filter, and per-card Verified/Sandbox badges; adding an unverified card in Verified mode is blocked with guidance.
+- `app/components/CollectionCard.tsx` — Verified/Sandbox badge + add-blocking.
+- `scripts/build-balance-report.mjs` → `docs/BALANCE_REPORT.md` — seeded AI-vs-AI round-robin win rates (`npm run balance`).
+- `tests/balance.test.mjs` — deterministic 40-games-per-pair round-robin: **no matchup is a certainty (0%/100%)** and no deck is dominant/hopeless (overall 15–85%).
+
+### Balance result (40 games/pair, AI Pro both sides)
+
+Overall win rates: Block Fortress 65% · Receive Wall 62% · Attack Rush 51% ·
+All Court 50% · Serve Pressure 37% · Toss Control 36%. Head-to-head range
+20–85%, no certain matchup. Official rules were **not** touched; only the starter
+list is in scope for balance.
+
+### Verification (real results)
+
+| Command | Result |
+|---|---|
+| `npx tsc --noEmit` | PASS |
+| `npm run lint` | PASS (0 errors) |
+| `npm test` | PASS **57/57** |
+| `npm run balance` | 6-deck report, all win rates 36–65% |
+| `build:pages` + `test:pages` | PASS 14/14 |
+
+### Acceptance status
+
+- Deck builder works on mobile ✅ (existing responsive layout + mobile deck bar)
+- Invalid deck cannot start a Verified Match ✅ (play gated on `verifiedValid`; import/add blocked)
+- All starter decks valid ✅ (Phase 3 test + analysis)
+- No 100%/0% matchup without explanation ✅ (balance test + report)
+
+### Known limitations
+
+- Filters cover name/number/type/verified/search; position/stat/timing filter chips are minimal (search matches those fields textually) — could be expanded, not required for acceptance.
+- Curve/role summary is action-coverage + average power (sufficient for validity); richer role analytics deferred.
+
 ### Next
 
 ```text
-Read Phase 6 and PHASE_STATUS. Finish deck-building UX, verified validation, starter decks, import/export, diagnostics, and balance simulations. Do not alter official rules for balance. Test, commit, stop.
+Read Phase 7 and PHASE_STATUS. Run release hardening: unit, integration, browser, static subpath, asset, storage, accessibility, performance, and 5,000-match simulation gates. Fix root causes. Test, commit, stop.
 ```
