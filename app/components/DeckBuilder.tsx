@@ -2,8 +2,9 @@
 
 import { useMemo, useRef, useState } from "react";
 import {
-  CARDS, CARDS_BY_ID, DECK_SIZE, EVENT_LIMIT, createDefaultDeck, totalFor,
-  type CardDefinition, type Filter,
+  CARDS, CARDS_BY_ID, DECK_SIZE, EVENT_LIMIT, MAX_DECKS, SCHOOLS, SCHOOL_LABELS,
+  createDefaultDeck, schoolOf, totalFor,
+  type CardDefinition, type Filter, type SavedDeck,
 } from "../game-data";
 import { isCardVerified } from "@/lib/game-engine";
 import { analyzeDeck } from "@/lib/deck-analysis";
@@ -17,15 +18,22 @@ const ACTION_LABEL: Record<string, string> = {
 };
 
 export function DeckBuilder({
-  deck, setDeck, deckName, setDeckName, onPlay,
+  deck, setDeck, deckName, setDeckName,
+  decks, activeDeckId, onSelectDeck, onNewDeck, onDeleteDeck, onPlay,
 }: {
   deck: string[];
   setDeck: (deck: string[]) => void;
   deckName: string;
   setDeckName: (name: string) => void;
+  decks: SavedDeck[];
+  activeDeckId: string;
+  onSelectDeck: (id: string) => void;
+  onNewDeck: () => void;
+  onDeleteDeck: (id: string) => void;
   onPlay: () => void;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [schoolFilter, setSchoolFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [verifiedMode, setVerifiedMode] = useState(true);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
@@ -54,6 +62,7 @@ export function DeckBuilder({
     return CARDS.filter((card) => {
       const typeMatch = filter === "all" || card.kind === filter;
       if (!typeMatch) return false;
+      if (schoolFilter !== "all" && schoolOf(card) !== schoolFilter) return false;
       if (verifiedOnly && !isCardVerified(card.id)) return false;
       if (!term) return true;
       return [
@@ -61,7 +70,7 @@ export function DeckBuilder({
         card.affiliationJa, card.effectThai, card.effectSourceJa,
       ].some((value) => value?.toLocaleLowerCase().includes(term));
     });
-  }, [filter, search, verifiedOnly]);
+  }, [filter, schoolFilter, search, verifiedOnly]);
 
   const flash = (message: string) => setNotice(message);
 
@@ -153,6 +162,38 @@ export function DeckBuilder({
 
       <div className="deck-layout">
         <aside className="deck-summary">
+          <section className="deck-library" aria-label="คลังเด็ค">
+            <div className="deck-library__head">
+              <b>คลังเด็ค {decks.length}/{MAX_DECKS}</b>
+              <button type="button" className="deck-library__new"
+                onClick={onNewDeck} disabled={decks.length >= MAX_DECKS}>
+                ＋ เด็คใหม่
+              </button>
+            </div>
+            <div className="deck-library__slots" role="tablist">
+              {decks.map((entry) => {
+                const active = entry.id === activeDeckId;
+                return (
+                  <div key={entry.id}
+                    className={"deck-slot" + (active ? " is-active" : "")}>
+                    <button type="button" role="tab" aria-selected={active}
+                      className="deck-slot__pick"
+                      onClick={() => onSelectDeck(entry.id)}>
+                      <b>{entry.name || "เด็คไม่มีชื่อ"}</b>
+                      <small>{entry.cardIds.length}/{DECK_SIZE}</small>
+                    </button>
+                    {decks.length > 1 ? (
+                      <button type="button" className="deck-slot__delete"
+                        aria-label={"ลบเด็ค " + entry.name}
+                        onClick={() => onDeleteDeck(entry.id)}>
+                        ×
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
           <label>
             ชื่อเด็ค
             <input value={deckName} maxLength={32}
@@ -253,6 +294,21 @@ export function DeckBuilder({
                 </button>
               ))}
             </div>
+            <label className="school-filter">
+              <span className="school-filter__label">โรงเรียน</span>
+              <select value={schoolFilter}
+                onChange={(event) => {
+                  setSchoolFilter(event.target.value);
+                  setVisibleCount(PAGE_SIZE);
+                }}>
+                <option value="all">ทุกโรงเรียน</option>
+                {SCHOOLS.map((school) => (
+                  <option key={school} value={school}>
+                    {school}{SCHOOL_LABELS[school] ? ` (${SCHOOL_LABELS[school]})` : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="search-box">
               <span>⌕</span>
               <input value={search}

@@ -12,13 +12,14 @@ import { PHASE_LABEL, cardForInstance } from "../game-data";
 import { MatchCard } from "./MatchCard";
 
 export function PlayerHand({
-  match, playerKey, me, myTurn, onCommand,
+  match, playerKey, me, myTurn, onCommand, onHoverCard,
 }: {
   match: MatchState;
   playerKey: PlayerKey;
   me: PlayerState;
   myTurn: boolean;
   onCommand: (command: GameCommand) => void;
+  onHoverCard?: (cardId: string | null) => void;
 }) {
   const state = match;
   const hand = (me.hand || []) as Array<{ uid: string; cardId: string }>;
@@ -104,7 +105,7 @@ export function PlayerHand({
             : "กำลังรอคู่แข่ง…"}
         </div>
       </div>
-      <div className="hand-scroll" role="list" aria-label="การ์ดในมือ">
+      <div className="hand-scroll" role="group" aria-label="การ์ดในมือ">
         {hand.map((instance, index) => {
           const card = cardForInstance(instance);
           const canPlay = myTurn && legalCard(match, playerKey, instance);
@@ -113,9 +114,12 @@ export function PlayerHand({
               className={"hand-card" + (canPlay ? " can-play" : "")}
               key={instance.uid}
               onClick={() => canPlay && onCommand({ type: "playCard", uid: instance.uid })}
-              disabled={!canPlay}
+              aria-disabled={!canPlay}
               style={{ "--order": index } as CSSProperties}
-              role="listitem"
+              onMouseEnter={() => onHoverCard?.(instance.cardId)}
+              onMouseLeave={() => onHoverCard?.(null)}
+              onFocus={() => onHoverCard?.(instance.cardId)}
+              onBlur={() => onHoverCard?.(null)}
             >
               <MatchCard instance={instance} />
               {card ? (
