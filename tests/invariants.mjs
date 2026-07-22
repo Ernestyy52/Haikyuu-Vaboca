@@ -49,7 +49,14 @@ function locateAllCards(state) {
       for (const card of player[zone]) record(card.uid, `${key}.${zone}`);
     }
   }
-  for (const play of courtPlays(state)) record(play.card.uid, `court.${play.action}`);
+  for (const play of courtPlays(state)) {
+    record(play.card.uid, `court.${play.action}`);
+    // Guts stacked beneath a court Character (§8-3) are still in play and must be
+    // conserved just like any other card.
+    for (const guts of play.guts ?? []) {
+      record(guts.uid, `court.${play.action}.guts`);
+    }
+  }
   return locations;
 }
 

@@ -78,6 +78,6 @@ command, a 20,000-step loop cap, and no dead-ends. All pass.
 
 ## Decisions / backlog for later phases
 
-- **Superseded court plays are discarded** (fix in `playCharacterAction`): when a counter-rally's play overwrites a court slot, the spent card returns to its owner's discard instead of vanishing. Card conservation makes any other behavior invalid; whether spent cards should instead *stack* ("Guts"/court manipulation) is a Phase 3 effect-engine question, not a conservation question.
+- **Superseded court Characters become Guts** (§8-3-1-1, in `playCharacterAction`): when a play overwrites a court slot, the old Character is stacked as Guts beneath the new one (`CourtPlay.guts`, oldest first) rather than discarded. Guts are conserved (counted by `tests/invariants.mjs`) and go to discard with their Character when the court clears (`discardCourtPlay`). Guts-cost *payment* by card effects (§1-4-8) is not yet wired — the stack model exists, the effect vocabulary does not.
 - **Power is clamped at ≥ 0** (`Math.max(0, …)` in `playCharacterAction`/`addPowerModifier`). Phase 2 flagged verifying that negatives are not clamped against the rules. No official-rules evidence for negative power exists in the repo yet, and defense comparisons use `>=`, so the clamp is retained as an explicit decision. **Revisit in Phase 3** with rules evidence before changing.
 - Effect vocabulary (draw/discard/recover/modifyPower/sequence/conditional) is intentionally minimal here; the full typed effect engine + keyword resolvers are Phase 3.

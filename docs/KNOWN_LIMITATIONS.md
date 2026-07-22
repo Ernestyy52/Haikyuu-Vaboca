@@ -17,10 +17,11 @@ single-player experience.
 - **Turn/phase model not yet migrated.** The engine still uses a collapsed
   `defense` phase; official Start/End/Interval phases (§5-2, §5-6, §5-12, §5-3)
   are pending. Tracked in the gap report (rows Start/End/Interval).
-- **Guts (ガッツ) stacks not yet implemented.** Official rules DO exist and are
-  now cited (§8-3 character-on-character → Guts; §1-4-8 pay Guts) — the current
-  engine still discards superseded court cards instead of stacking them. This is
-  the next major slice, not an unknown.
+- **✅ Guts (ガッツ) stacks implemented (§8-3-1-1).** A Character placed on a
+  Character becomes Guts beneath it (`CourtPlay.guts`), conserved and discarded
+  with its Character when the court clears. **Still pending:** Guts-cost *payment*
+  by card effects (§1-4-8) and effects that read/move Guts — the stack exists,
+  the effect vocabulary to spend it does not.
 - **Set Area is still a counter**, not a real zone; win condition keys on a loss
   counter rather than "Lost while Set Area = 0" (§0-1-3-1-1). Migration pending.
 - **Named keywords** (Doshat, One Touch, Feint, Block Out, A Pass, Two/Back

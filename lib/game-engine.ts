@@ -98,9 +98,16 @@ export interface PlayerState {
 
 export interface CourtPlay {
   player: PlayerKey;
+  /** The Character on top of this court stack. */
   card: CardInstance;
   action: CharacterAction;
   power: number;
+  /**
+   * Guts (ガッツ) stacked beneath the Character, oldest first (§8-3-1-1): when a
+   * Character is placed on an existing Character, the old one becomes Guts here
+   * instead of being discarded. Card ownership (uid prefix) is preserved.
+   */
+  guts?: CardInstance[];
 }
 
 export interface CourtState {
@@ -1102,13 +1109,12 @@ function playCharacterAction(
     state.court.block = play;
     state.pending.blockPower += power;
   } else {
-    // A new play supersedes whatever occupied this court slot from the previous
-    // exchange (e.g. the counter-rally's receive replaces the old receive). The
-    // superseded card is spent and returns to its owner's discard; leaving it
-    // orphaned would silently remove a card from the game (card conservation).
+    // §8-3-1-1: a Character placed on an existing Character in the same area turns
+    // the old one into Guts stacked beneath the new one (its own Guts carry over,
+    // oldest first). Cards are never orphaned, preserving card conservation.
     const superseded = state.court[action];
     if (superseded && superseded.card.uid !== card.uid) {
-      state.players[superseded.player].discard.push(superseded.card);
+      play.guts = [...(superseded.guts ?? []), superseded.card];
     }
     state.court[action] = play;
     if (action === "toss") state.court.set = play;
@@ -1249,11 +1255,20 @@ function resetSetState(state: MatchState): void {
 
 function discardCurrentBlockers(state: MatchState): void {
   for (const play of state.court.blockers) {
-    state.players[play.player].discard.push(play.card);
+    discardCourtPlay(state, play);
   }
   state.court.blockers = [];
   state.court.block = null;
   state.pending.blockPower = 0;
+}
+
+/** Send a court play — its Character and any Guts beneath it — to the owning
+ *  players' discard piles, so no card is orphaned (card conservation). */
+function discardCourtPlay(state: MatchState, play: CourtPlay): void {
+  state.players[play.player].discard.push(play.card);
+  for (const guts of play.guts ?? []) {
+    state.players[guts.owner].discard.push(guts);
+  }
 }
 
 function moveSetCardsToDiscard(state: MatchState): void {
@@ -1268,7 +1283,7 @@ function moveSetCardsToDiscard(state: MatchState): void {
   for (const play of plays) {
     if (!play || seen.has(play.card.uid)) continue;
     seen.add(play.card.uid);
-    state.players[play.player].discard.push(play.card);
+    discardCourtPlay(state, play);
   }
   for (const key of ["p1", "p2"] as const) {
     state.players[key].discard.push(...state.players[key].eventArea);
@@ -1733,7 +1748,13 @@ function cloneCard(card: CardInstance): CardInstance {
 }
 
 function cloneCourtPlay(play: CourtPlay | null): CourtPlay | null {
-  return play ? { ...play, card: cloneCard(play.card) } : null;
+  return play
+    ? {
+        ...play,
+        card: cloneCard(play.card),
+        guts: play.guts ? play.guts.map(cloneCard) : undefined,
+      }
+    : null;
 }
 
 function cloneEffect(effect: EffectSpec): EffectSpec {

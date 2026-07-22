@@ -11,6 +11,7 @@ import {
   applyEffectSpec,
   chooseDefense,
   createMatch,
+  declareLost,
   finishBlock,
   getLegalCommands,
   passAction,
@@ -105,7 +106,7 @@ test("passing while a required character is still legal is rejected", () => {
   assert.throws(() => passAction(state, state.activePlayer), GameRuleError);
 });
 
-test("a superseded court play is discarded, never lost (card conservation)", () => {
+test("a superseded court Character becomes Guts, never lost (§8-3, card conservation)", () => {
   let state = fresh();
   state = playAction(state); // p? serves -> defense
   state = chooseReceiveThenReach(state); // defender to receive phase
@@ -126,14 +127,44 @@ test("a superseded court play is discarded, never lost (card conservation)", () 
   assert.notEqual(counterReceiver, defender);
   state = playAction(state); // counter receive OVERWRITES court.receive
 
-  // The defender's original receive card must now sit in their discard, and the
-  // whole match must still hold 80 cards.
-  assert.ok(
-    state.players[defender].discard.some((c) => c.uid === receiveUid),
-    "superseded receive card should be in the defender's discard",
-  );
+  // §8-3-1-1: the defender's original receive Character is now Guts beneath the
+  // new receive Character — not in discard — and conservation still holds (80).
   assert.equal(state.court.receive.card.uid !== receiveUid, true);
+  assert.ok(
+    (state.court.receive.guts ?? []).some((c) => c.uid === receiveUid),
+    "superseded receive Character should be Guts under the new receive",
+  );
+  assert.ok(
+    !state.players[defender].discard.some((c) => c.uid === receiveUid),
+    "superseded Character must NOT be discarded (it became Guts)",
+  );
   assertInvariants(state, "after counter-rally supersede");
+});
+
+test("Guts under a court Character go to discard when the set is lost (conservation)", () => {
+  let state = fresh();
+  state = playAction(state); // serve -> defense
+  state = chooseReceiveThenReach(state); // defender -> receive
+  const defender = state.activePlayer;
+  state = playAction(state); // receive
+  const buriedUid = state.court.receive.card.uid;
+  swapHandCard(state, defender, DISTINCT);
+  state = playAction(state); // toss -> attack
+  state = playAction(state); // attack -> defense (server defends)
+  state = chooseReceiveThenReach(state); // server -> receive
+  state = playAction(state); // counter receive buries the defender's receive as Guts
+  assert.ok((state.court.receive.guts ?? []).some((c) => c.uid === buriedUid));
+
+  // When the current turn player Losts, the whole court (Characters + their Guts)
+  // moves to discard; the buried card must reappear and conservation must hold.
+  const loser = state.activePlayer;
+  state = declareLost(state, loser, "test set loss with buried Guts");
+  const buriedOwner = buriedUid.startsWith("p1-") ? "p1" : "p2";
+  assert.ok(
+    state.players[buriedOwner].discard.some((c) => c.uid === buriedUid),
+    "a buried Guts card must reach discard on set loss",
+  );
+  assertInvariants(state, "after set loss with buried Guts");
 });
 
 test("Toss/Attack Card-Name entrance restriction fires and is not a no-op (§1-4-5-4-1)", () => {
