@@ -1,21 +1,38 @@
-# KNOWN_LIMITATIONS — Haikyuu Vaboca v1
+# KNOWN_LIMITATIONS — Haikyuu Vaboca
 
-Honest list of what v1 does and does not do. None of these block the core
+Honest list of what the game does and does not do. None of these block the core
 single-player experience.
+
+> **Official-rules rebuild in progress.** The engine is being migrated to match
+> 総合ルール v1.05 ([`reference/rules_general_v1.05.pdf`](reference/rules_general_v1.05.pdf)).
+> See [`OFFICIAL_RULE_GAP_REPORT.md`](OFFICIAL_RULE_GAP_REPORT.md) for the full
+> per-system gap table and [`RULE_DECISIONS.md`](RULE_DECISIONS.md) for sourced
+> decisions. The items below track what is not yet migrated.
 
 ## Rules / cards
 
-- **Verified Mode = 129 pure-stat cards.** The other 256 cards carry effect text
-  the engine does not fully model and are **Sandbox-only** (badged). This is a
-  correctness decision, not an oversight — see `EFFECT_ENGINE_REPORT.md`.
-- **Guts (ガッツ) is unmodeled** (331 text mentions). It underlies most unverified
-  cards and the 43 partial `effectSpec`s. No official rules for it exist in-repo,
-  so it was not implemented (guessing was explicitly avoided).
-- Named keywords (Doshat, One Touch, Feint, Block Out, A Pass, Two/Back Attack)
-  are not resolved; they layer on Guts.
-- **Power is clamped at ≥ 0.** Retained as an explicit decision pending official
-  rules evidence for negative power.
-- **No mulligan step** exists in the current ruleset.
+- **✅ Official Card-Name entrance restriction (§1-4-5-4-1) is implemented** —
+  Toss≠Receive name, Attack≠Toss name, no duplicate names in Block (keyed on
+  Card Name via the catalog, with tests proving it fires).
+- **Turn/phase model not yet migrated.** The engine still uses a collapsed
+  `defense` phase; official Start/End/Interval phases (§5-2, §5-6, §5-12, §5-3)
+  are pending. Tracked in the gap report (rows Start/End/Interval).
+- **Guts (ガッツ) stacks not yet implemented.** Official rules DO exist and are
+  now cited (§8-3 character-on-character → Guts; §1-4-8 pay Guts) — the current
+  engine still discards superseded court cards instead of stacking them. This is
+  the next major slice, not an unknown.
+- **Set Area is still a counter**, not a real zone; win condition keys on a loss
+  counter rather than "Lost while Set Area = 0" (§0-1-3-1-1). Migration pending.
+- **Named keywords** (Doshat, One Touch, Feint, Block Out, A Pass, Two/Back
+  Attack) are specified (§9, summarized in the gap report) but not yet resolved;
+  they layer on the Guts system.
+- **Power clamp `≥ 0`** is retained for now but flagged for removal — §5-17/§5-18
+  show no floor and §5-15-3 compares directly. Pending Q&A confirmation (D-8).
+- **Verified Mode = pure-stat cards only;** cards with unmodeled effects stay
+  Sandbox-only (badged). No silent approximations — see `EFFECT_ENGINE_REPORT.md`.
+- **Open questions (do NOT guess — pending Official Q&A):** whether a serve /
+  block-return may be blocked (D-12), and deck-exhaustion / hand>6 handling
+  (D-11). Kept out of code until an official source confirms them.
 
 ## AI
 
