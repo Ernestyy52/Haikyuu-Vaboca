@@ -38,6 +38,11 @@ export function MatchScreen({
   const playCommands = commands.filter((command) => command.type === "playCard");
   const canFinishBlock = commands.some((command) => command.type === "finishBlock");
   const canDeclareLost = commands.some((command) => command.type === "lost");
+  // §5-6-2: Block is legal only against an incoming Attack; never offer it
+  // otherwise. The engine is the single source of truth for this.
+  const canChooseBlock = commands.some(
+    (command) => command.type === "chooseDefense" && command.route === "block",
+  );
   const mySetCards = me.hiddenSetCardCount ?? me.setCards?.length ?? 0;
   const opponentSetCards =
     opponent.hiddenSetCardCount ?? opponent.setCards?.length ?? 0;
@@ -111,13 +116,15 @@ export function MatchScreen({
         <section className="match-controls" aria-label="คำสั่งการแข่งขัน">
           {state.phase === "defense" ? (
             <>
-              <b>เลือกแนวรับ</b>
+              <b>{canChooseBlock ? "เลือกแนวรับ" : "บอลนี้ต้องรับเท่านั้น"}</b>
               <button onClick={() => onCommand({ type: "chooseDefense", route: "receive" })}>
                 รับบอล + จั่ว 1
               </button>
-              <button onClick={() => onCommand({ type: "chooseDefense", route: "block" })}>
-                บล็อก
-              </button>
+              {canChooseBlock ? (
+                <button onClick={() => onCommand({ type: "chooseDefense", route: "block" })}>
+                  บล็อก
+                </button>
+              ) : null}
             </>
           ) : null}
           {state.phase === "draw" ? (

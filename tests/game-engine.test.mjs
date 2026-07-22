@@ -86,6 +86,80 @@ function playFirstAction(state, actor) {
   return playCard(state, actor, card.uid, "action");
 }
 
+// Distinctly named CHARACTERs usable in every action. A rally chain must use
+// distinct Card Names (§1-4-5-4-1): Toss may not share a name with Receive, and
+// Attack may not share a name with Toss; two blockers may not share a name.
+const distinctActionChars = (() => {
+  const seen = new Set();
+  const list = [];
+  for (const card of definitions) {
+    if (
+      getCardKind(card) === "character" &&
+      ["serve", "block", "receive", "toss", "attack"].every(
+        (action) => getCharacterStat(card, action) !== null,
+      ) &&
+      card.name &&
+      !seen.has(card.name)
+    ) {
+      seen.add(card.name);
+      list.push(card);
+    }
+  }
+  return list;
+})();
+assert.ok(
+  distinctActionChars.length >= 4,
+  "catalog needs >=4 distinctly named all-action CHARACTERs",
+);
+
+// Build a hand instance for a specific definition (uid keeps a p1-/p2- prefix so
+// card-conservation counting still resolves an owner).
+function instanceOf(actor, definition, tag) {
+  return {
+    uid: `${actor}-inj-${definition.id}-${tag}`,
+    cardId: definition.id,
+    cardNo: getCardRulesIdentity(definition),
+    owner: actor,
+  };
+}
+
+function playByDef(state, actor, definition) {
+  const card = state.players[actor].hand.find(
+    (candidate) =>
+      candidate.cardId === definition.id &&
+      getCardPlayModes(state, actor, candidate).includes("action"),
+  );
+  assert.ok(card, `expected a legal ${definition.name} during ${state.phase}`);
+  return playCard(state, actor, card.uid, "action");
+}
+
+// §5-6-2: Block is legal only against an Attack. Serve, then the receiver runs a
+// full receive->toss->attack rally (distinct Card Names), leaving the original
+// server defending an Attack with the option to Block.
+function reachAttackDefense(state) {
+  const server = state.server;
+  const receiver = other(server);
+  state = playFirstAction(state, server); // serve -> defense (origin serve)
+  state = chooseDefense(state, receiver, "receive");
+  state = passAction(state, receiver); // draw -> receive
+  const serveOffense = getCharacterStat(allActionCharacter, "serve");
+  const rcv = distinctActionChars.find((c) => getCharacterStat(c, "receive") >= serveOffense);
+  const toss = distinctActionChars.find((c) => c.name !== rcv.name);
+  const atk = distinctActionChars.find((c) => c.name !== toss.name);
+  state.players[receiver].hand = [
+    instanceOf(receiver, rcv, "r"),
+    instanceOf(receiver, toss, "t"),
+    instanceOf(receiver, atk, "a"),
+  ];
+  state = playByDef(state, receiver, rcv); // receive -> toss
+  state = playByDef(state, receiver, toss); // toss -> attack
+  state = playByDef(state, receiver, atk); // attack -> defense (origin attack)
+  assert.equal(state.phase, "defense");
+  assert.equal(state.activePlayer, server);
+  assert.equal(state.pending.ballOrigin, "attack");
+  return state;
+}
+
 test("BREAK deck contract is exactly 40 cards with at most 8 Events", () => {
   assert.throws(() => createMatch(deck().slice(0, 39), deck(), { seed: 1 }), /40/);
   assert.doesNotThrow(() => createMatch(deck(8), deck(8), { seed: 1 }));
@@ -156,60 +230,92 @@ test("serve does not auto-draw; Receive route is draw then receive, toss, attack
 
   state = passAction(state, defender);
   assert.equal(state.phase, "receive");
-  state = playFirstAction(state, defender);
-  assert.equal(state.phase, "toss");
-  assert.equal(state.players[defender].hand.length, 6);
-  state = playFirstAction(state, defender);
+
+  // §1-4-5-4-1: Receive→Toss→Attack must use distinct Card Names. Replace the
+  // mono hand with three distinctly named all-action CHARACTERs (the receiver
+  // strong enough to clear the serve). Each play removes exactly one card with
+  // no auto-draw, so the hand shrinks 3 → 2 → 1 → 0.
+  const serveOffense = getCharacterStat(allActionCharacter, "serve");
+  const receiver = distinctActionChars.find(
+    (card) => getCharacterStat(card, "receive") >= serveOffense,
+  );
+  const tosser = distinctActionChars.find((card) => card.name !== receiver.name);
+  const attacker = distinctActionChars.find((card) => card.name !== tosser.name);
+  assert.ok(receiver && tosser && attacker);
+  state.players[defender].hand = [
+    instanceOf(defender, receiver, "receive"),
+    instanceOf(defender, tosser, "toss"),
+    instanceOf(defender, attacker, "attack"),
+  ];
+
+  state = playByDef(state, defender, receiver);
+  assert.equal(state.phase, "toss", "receive must clear the serve to reach toss");
+  assert.equal(state.players[defender].hand.length, 2, "receive must not auto-draw");
+  state = playByDef(state, defender, tosser);
   assert.equal(state.phase, "attack");
-  assert.equal(state.players[defender].hand.length, 5);
-  state = playFirstAction(state, defender);
+  assert.equal(state.players[defender].hand.length, 1);
+  state = playByDef(state, defender, attacker);
   assert.equal(state.phase, "defense");
   assert.equal(state.activePlayer, server);
-  assert.equal(state.players[defender].hand.length, 4);
+  assert.equal(state.players[defender].hand.length, 0);
   assert.equal(
     state.pending.offensePower,
-    getCharacterStat(allActionCharacter, "toss") +
-      getCharacterStat(allActionCharacter, "attack"),
+    getCharacterStat(tosser, "toss") + getCharacterStat(attacker, "attack"),
   );
 });
 
 test("Block route combines blockers; a successful Block continues the rally at power zero", () => {
-  let state = match(5);
-  const originalServer = state.server;
-  const defender = other(originalServer);
-  state = playFirstAction(state, originalServer);
-  state = chooseDefense(state, defender, "block");
+  // §5-6-2: Block is legal only against an Attack. Drive a rally to an attack;
+  // the original server (the blocker) then defends and chooses Block.
+  let state = reachAttackDefense(match(5));
+  const blocker = state.activePlayer;
+  const attacker = other(blocker);
+  const attackOffense = state.pending.offensePower;
+  state = chooseDefense(state, blocker, "block");
   assert.equal(state.phase, "block");
-  assert.equal(state.players[defender].hand.length, 6, "Block route does not draw");
 
-  state = playFirstAction(state, defender);
-  state = playFirstAction(state, defender);
+  // §1-4-5-4-1: two blockers must have distinct Card Names; pick a pair whose
+  // combined Block clears the incoming attack so the Block succeeds.
+  const blocker1 = distinctActionChars[0];
+  const blocker2 = distinctActionChars.find(
+    (card) =>
+      card.name !== blocker1.name &&
+      getCharacterStat(blocker1, "block") + getCharacterStat(card, "block") >= attackOffense,
+  );
+  assert.ok(blocker2, "need two distinctly named blockers clearing the attack");
+  state.players[blocker].hand = [
+    instanceOf(blocker, blocker1, "block1"),
+    instanceOf(blocker, blocker2, "block2"),
+  ];
+
+  state = playByDef(state, blocker, blocker1);
+  state = playByDef(state, blocker, blocker2);
   assert.equal(state.court.blockers.length, 2);
   assert.equal(
     state.pending.blockPower,
-    getCharacterStat(allActionCharacter, "block") * 2,
+    getCharacterStat(blocker1, "block") + getCharacterStat(blocker2, "block"),
   );
-  state = finishBlock(state, defender);
+  state = finishBlock(state, blocker);
 
+  // Successful Block: the blocker becomes offense at power 0; the ball returns to
+  // the former attacker, who must now defend it.
   assert.equal(state.phase, "defense");
-  assert.equal(state.activePlayer, originalServer);
-  assert.equal(state.pending.offensePlayer, defender);
+  assert.equal(state.activePlayer, attacker);
+  assert.equal(state.pending.offensePlayer, blocker);
   assert.equal(state.pending.offensePower, 0);
+  assert.equal(state.pending.ballOrigin, "block");
   assert.equal(state.court.blockers.length, 0);
-  assert.equal(state.players[defender].setsWon, 0);
-  assert.equal(state.players[originalServer].lostSets, 0);
+  assert.equal(state.players[blocker].lostSets, 0);
 });
 
 test("Block cannot be committed with zero blockers; pass records Lost", () => {
-  let state = match(6);
-  const server = state.server;
-  const defender = other(server);
-  state = playFirstAction(state, server);
-  state = chooseDefense(state, defender, "block");
-  assert.ok(!getLegalCommands(state, defender).some((command) => command.type === "finishBlock"));
-  assert.throws(() => finishBlock(state, defender), /อย่างน้อย 1 ใบ/);
-  const next = passAction(state, defender);
-  assert.equal(next.players[defender].lostSets, 1);
+  let state = reachAttackDefense(match(6));
+  const blocker = state.activePlayer;
+  state = chooseDefense(state, blocker, "block");
+  assert.ok(!getLegalCommands(state, blocker).some((command) => command.type === "finishBlock"));
+  assert.throws(() => finishBlock(state, blocker), /อย่างน้อย 1 ใบ/);
+  const next = passAction(state, blocker);
+  assert.equal(next.players[blocker].lostSets, 1);
   assert.equal(next.phase, "serve");
 });
 

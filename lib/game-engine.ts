@@ -5,6 +5,8 @@ export type CardKind = "character" | "event";
 export type LegacyCardType = "player" | "character" | "tactic" | "event";
 export type CharacterAction = "serve" | "block" | "receive" | "toss" | "attack";
 export type DefenseRoute = "receive" | "block";
+/** Source of the incoming ball a defender must answer (§5-6-2, §5-17). */
+export type BallOrigin = "serve" | "attack" | "block";
 export type GamePhase = CharacterAction | "draw" | "defense" | "finished";
 export type PlayablePhase = CharacterAction;
 export type CardPlayMode = "action" | "event";
@@ -98,9 +100,16 @@ export interface PlayerState {
 
 export interface CourtPlay {
   player: PlayerKey;
+  /** The Character on top of this court stack. */
   card: CardInstance;
   action: CharacterAction;
   power: number;
+  /**
+   * Guts (ガッツ) stacked beneath the Character, oldest first (§8-3-1-1): when a
+   * Character is placed on an existing Character, the old one becomes Guts here
+   * instead of being discarded. Card ownership (uid prefix) is preserved.
+   */
+  guts?: CardInstance[];
 }
 
 export interface CourtState {
@@ -127,6 +136,12 @@ export interface PendingPower {
   counterOffenseBonus: number;
   offensePlayer: PlayerKey | null;
   defenseRoute: DefenseRoute | null;
+  /**
+   * Where the incoming ball the defender must answer came from (§5-6-2): a
+   * defender may choose Block ONLY when the ball is from an "attack"; a "serve"
+   * or a "block" return must be received. `null` before any ball is in play.
+   */
+  ballOrigin: BallOrigin | null;
 }
 
 export type PlayerBonuses = Record<CharacterAction, number>;
@@ -305,6 +320,7 @@ const emptyPending = (): PendingPower => ({
   counterOffenseBonus: 0,
   offensePlayer: null,
   defenseRoute: null,
+  ballOrigin: null,
 });
 
 const emptyBonuses = (): PlayerBonuses => ({
@@ -356,6 +372,51 @@ export function isCharacterPlayableAs(
   }
   return getCardKind(definition) === "character" &&
     getCharacterStat(definition, action) !== null;
+}
+
+/**
+ * Official entrance Card-Name restrictions (総合ルール v1.05 §1-4-5-4-1).
+ * Keyed on the Card Name (カード名, §2-6) — never UID, art variant, or filename:
+ * - Toss character may not share a Card Name with the current Receive character.
+ * - Attack character may not share a Card Name with the current Toss character.
+ * - Block area may not contain two characters that share a Card Name.
+ *
+ * Note (§1-4-5-4-1): Attack vs Receive is intentionally NOT restricted, and the
+ * restriction is per named pair — it is not a chain across all court slots.
+ * Returns true when placing `definition` as `action` would be illegal by name.
+ */
+function courtPlayName(play: CourtPlay | null | undefined): string | null {
+  if (!play) return null;
+  // CardInstance carries no name; resolve the Card Name (§2-6) via the catalog.
+  return CARD_DEFINITIONS[play.card.cardId]?.name ?? null;
+}
+
+function violatesEntranceNameRestriction(
+  state: MatchState,
+  definition: CardDefinition,
+  action: CharacterAction,
+): boolean {
+  const name = definition.name;
+  if (!name) return false;
+  switch (action) {
+    case "toss":
+      return courtPlayName(state.court.receive) === name;
+    case "attack":
+      return courtPlayName(state.court.toss) === name;
+    case "block":
+      return state.court.blockers.some((blocker) => courtPlayName(blocker) === name);
+    default:
+      return false;
+  }
+}
+
+/** Official Block-area capacity (総合ルール v1.05 §1-4-5-4-1, §3-6-3): a Block
+ *  may hold at most 3 blockers (1 Center + up to 2 Side). */
+export const MAX_BLOCKERS = 3;
+
+/** True when placing another card as `action` would exceed the Block capacity. */
+function blockAreaFull(state: MatchState, action: CharacterAction): boolean {
+  return action === "block" && state.court.blockers.length >= MAX_BLOCKERS;
 }
 
 export interface ValidateDeckOptions {
@@ -602,7 +663,12 @@ export function getCardPlayModes(
   if (!definition) return [];
 
   const modes: CardPlayMode[] = [];
-  if (isActionPhase(state.phase) && isCharacterPlayableAs(definition, state.phase)) {
+  if (
+    isActionPhase(state.phase) &&
+    isCharacterPlayableAs(definition, state.phase) &&
+    !violatesEntranceNameRestriction(state, definition, state.phase) &&
+    !blockAreaFull(state, state.phase)
+  ) {
     modes.push("action");
   }
   if (getCardKind(definition) === "event") {
@@ -644,11 +710,13 @@ export function getLegalCommands(state: MatchState, actor: PlayerKey): GameComma
 
   const commands: GameCommand[] = [];
   if (state.phase === "defense") {
-    commands.push(
-      { type: "chooseDefense", route: "receive" },
-      { type: "chooseDefense", route: "block" },
-      { type: "lost", reason: "ไม่สามารถเลือกแนวรับที่เล่นต่อได้" },
-    );
+    commands.push({ type: "chooseDefense", route: "receive" });
+    // §5-6-2: Block may be chosen ONLY against an incoming Attack; a serve or a
+    // block return must be received.
+    if (state.pending.ballOrigin === "attack") {
+      commands.push({ type: "chooseDefense", route: "block" });
+    }
+    commands.push({ type: "lost", reason: "ไม่สามารถเลือกแนวรับที่เล่นต่อได้" });
     return commands;
   }
   if (state.phase === "draw") {
@@ -727,6 +795,11 @@ export function chooseDefense(
   if (route !== "receive" && route !== "block") {
     throw new GameRuleError("แนวรับต้องเป็น Receive หรือ Block");
   }
+  if (route === "block" && state.pending.ballOrigin !== "attack") {
+    throw new GameRuleError(
+      "เลือก Block ได้เฉพาะเมื่อบอลที่เข้ามาเป็นการโจมตี (Attack) เท่านั้น (กติกา §5-6-2)",
+    );
+  }
   const draft = cloneMatch(state);
   draft.pending.defenseRoute = route;
   draft.phase = route === "receive" ? "draw" : "block";
@@ -756,13 +829,18 @@ export function finishBlock(state: MatchState, actor: PlayerKey): MatchState {
     throw new GameRuleError("ต้องลง Character ในพื้นที่ Block อย่างน้อย 1 ใบ");
   }
   if (blockPower >= offensePower) {
-    const counterOffense = Math.max(0, draft.pending.counterOffenseBonus);
+    // §5-17-4: a successful Block's offense is 0 plus modifiers, which may be
+    // negative (§2-8-3) — do not clamp.
+    const counterOffense = draft.pending.counterOffenseBonus;
     discardCurrentBlockers(draft);
     draft.pending.offensePower = counterOffense;
     draft.pending.blockPower = 0;
     draft.pending.counterOffenseBonus = 0;
     draft.pending.offensePlayer = actor;
     draft.pending.defenseRoute = null;
+    // §5-6-2: the returned ball is a Block, not an Attack, so the opponent must
+    // Receive it — they cannot Block a block return.
+    draft.pending.ballOrigin = "block";
     draft.phase = "defense";
     draft.activePlayer = offense;
     pushEvent(draft, {
@@ -1034,7 +1112,19 @@ function playCharacterAction(
 ): void {
   const stat = getCharacterStat(definition, action);
   if (stat === null) throw new GameRuleError("Character ใบนี้เป็นขีดและใช้ในจังหวะนี้ไม่ได้");
-  const power = Math.max(0, stat + state.bonuses[actor][action]);
+  if (violatesEntranceNameRestriction(state, definition, action)) {
+    throw new GameRuleError(
+      "ชื่อการ์ดนี้ซ้ำกับ Character ก่อนหน้า (กติกา §1-4-5-4-1) จึงลงในจังหวะนี้ไม่ได้",
+    );
+  }
+  if (blockAreaFull(state, action)) {
+    throw new GameRuleError(
+      `ลง Blocker ได้ไม่เกิน ${MAX_BLOCKERS} คน (กติกา §1-4-5-4-1)`,
+    );
+  }
+  // §2-7-3/§2-8-3/§2-9-3: a base stat is never negative, but after effect
+  // modifiers the resulting power may be negative — do not clamp.
+  const power = stat + state.bonuses[actor][action];
   state.bonuses[actor][action] = 0;
   const play: CourtPlay = { player: actor, card, action, power };
   if (action === "block") {
@@ -1042,13 +1132,12 @@ function playCharacterAction(
     state.court.block = play;
     state.pending.blockPower += power;
   } else {
-    // A new play supersedes whatever occupied this court slot from the previous
-    // exchange (e.g. the counter-rally's receive replaces the old receive). The
-    // superseded card is spent and returns to its owner's discard; leaving it
-    // orphaned would silently remove a card from the game (card conservation).
+    // §8-3-1-1: a Character placed on an existing Character in the same area turns
+    // the old one into Guts stacked beneath the new one (its own Guts carry over,
+    // oldest first). Cards are never orphaned, preserving card conservation.
     const superseded = state.court[action];
     if (superseded && superseded.card.uid !== card.uid) {
-      state.players[superseded.player].discard.push(superseded.card);
+      play.guts = [...(superseded.guts ?? []), superseded.card];
     }
     state.court[action] = play;
     if (action === "toss") state.court.set = play;
@@ -1077,6 +1166,7 @@ function playCharacterAction(
       state.pending.counterOffenseBonus = 0;
       state.pending.offensePlayer = actor;
       state.pending.defenseRoute = null;
+      state.pending.ballOrigin = "serve";
       state.phase = "defense";
       state.activePlayer = otherPlayer(actor);
       break;
@@ -1105,6 +1195,7 @@ function playCharacterAction(
       state.pending.counterOffenseBonus = 0;
       state.pending.offensePlayer = actor;
       state.pending.defenseRoute = null;
+      state.pending.ballOrigin = "attack";
       state.phase = "defense";
       state.activePlayer = otherPlayer(actor);
       break;
@@ -1189,11 +1280,20 @@ function resetSetState(state: MatchState): void {
 
 function discardCurrentBlockers(state: MatchState): void {
   for (const play of state.court.blockers) {
-    state.players[play.player].discard.push(play.card);
+    discardCourtPlay(state, play);
   }
   state.court.blockers = [];
   state.court.block = null;
   state.pending.blockPower = 0;
+}
+
+/** Send a court play — its Character and any Guts beneath it — to the owning
+ *  players' discard piles, so no card is orphaned (card conservation). */
+function discardCourtPlay(state: MatchState, play: CourtPlay): void {
+  state.players[play.player].discard.push(play.card);
+  for (const guts of play.guts ?? []) {
+    state.players[guts.owner].discard.push(guts);
+  }
 }
 
 function moveSetCardsToDiscard(state: MatchState): void {
@@ -1208,7 +1308,7 @@ function moveSetCardsToDiscard(state: MatchState): void {
   for (const play of plays) {
     if (!play || seen.has(play.card.uid)) continue;
     seen.add(play.card.uid);
-    state.players[play.player].discard.push(play.card);
+    discardCourtPlay(state, play);
   }
   for (const key of ["p1", "p2"] as const) {
     state.players[key].discard.push(...state.players[key].eventArea);
@@ -1346,15 +1446,16 @@ function addPowerModifier(
     if (action === "block") {
       const last = state.court.blockers[state.court.blockers.length - 1];
       if (last?.player === target) {
-        last.power = Math.max(0, last.power + amount);
+        // §2-7-3/§2-8-3/§2-9-3: power may go negative after modifiers — no clamp.
+        last.power += amount;
         state.court.block = last;
-        state.pending.blockPower = Math.max(0, state.pending.blockPower + amount);
+        state.pending.blockPower += amount;
         return;
       }
     } else {
       const play = state.court[action];
       if (play?.player === target) {
-        play.power = Math.max(0, play.power + amount);
+        play.power += amount;
         if (action === "toss") state.court.set = play;
         return;
       }
@@ -1461,9 +1562,14 @@ function timingAllows(definition: CardDefinition, phase: GamePhase): boolean {
 function hasLegalCharacterAction(state: MatchState, actor: PlayerKey): boolean {
   if (!isActionPhase(state.phase)) return false;
   const action = state.phase;
+  if (blockAreaFull(state, action)) return false;
   return state.players[actor].hand.some((card) => {
     const definition = CARD_DEFINITIONS[card.cardId];
-    return definition && isCharacterPlayableAs(definition, action);
+    return (
+      definition &&
+      isCharacterPlayableAs(definition, action) &&
+      !violatesEntranceNameRestriction(state, definition, action)
+    );
   });
 }
 
@@ -1477,6 +1583,10 @@ function chooseAiDefense(
   actor: PlayerKey,
   difficulty: AiDifficulty,
 ): GameCommand {
+  // §5-6-2: Block is legal only against an incoming Attack; otherwise the AI,
+  // like the player, may only Receive. Never emit an illegal Block command.
+  const canBlock = state.pending.ballOrigin === "attack";
+  if (!canBlock) return { type: "chooseDefense", route: "receive" };
   if (difficulty === "rookie") {
     return {
       type: "chooseDefense",
@@ -1668,7 +1778,13 @@ function cloneCard(card: CardInstance): CardInstance {
 }
 
 function cloneCourtPlay(play: CourtPlay | null): CourtPlay | null {
-  return play ? { ...play, card: cloneCard(play.card) } : null;
+  return play
+    ? {
+        ...play,
+        card: cloneCard(play.card),
+        guts: play.guts ? play.guts.map(cloneCard) : undefined,
+      }
+    : null;
 }
 
 function cloneEffect(effect: EffectSpec): EffectSpec {
