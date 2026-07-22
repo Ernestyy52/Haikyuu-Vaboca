@@ -511,6 +511,97 @@
   font-weight: 800;
 }
 
+/* Deck library (up to MAX_DECKS saved decks) */
+.deck-library {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.deck-library__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+.deck-library__new {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(90,150,255,.14);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.deck-library__new:disabled { opacity: .4; cursor: not-allowed; }
+.deck-library__slots {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 208px;
+  overflow: auto;
+}
+.deck-slot {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.deck-slot__pick {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(0,0,0,.24);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.deck-slot__pick b { font-size: 13px; font-weight: 800; }
+.deck-slot__pick small { color: var(--muted); font-size: 11px; }
+.deck-slot.is-active .deck-slot__pick {
+  border-color: var(--accent, #5a96ff);
+  background: rgba(90,150,255,.18);
+}
+.deck-slot__delete {
+  width: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255,80,80,.12);
+  color: #ff8a8a;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* School (affiliation) filter in the card browser toolbar */
+.school-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.school-filter__label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.school-filter select {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(0,0,0,.25);
+  color: #fff;
+  font-weight: 700;
+}
+
 .online-forms .button {
   margin-top: 12px;
 }

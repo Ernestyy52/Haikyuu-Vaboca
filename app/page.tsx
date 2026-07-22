@@ -9,9 +9,9 @@ import {
   type MatchState,
 } from "@/lib/game-engine";
 import {
-  AI_PRESETS, CARDS_BY_ID, DECK_SIZE, DECK_STORAGE, PROFILE_STORAGE,
-  buildPresetDeck, createDefaultDeck,
-  type AiStyle, type Difficulty, type Screen,
+  AI_PRESETS, CARDS_BY_ID, DECK_SIZE, DECK_STORAGE, DECKS_STORAGE, MAX_DECKS,
+  PROFILE_STORAGE, buildPresetDeck, createDefaultDeck,
+  type AiStyle, type Difficulty, type SavedDeck, type Screen,
 } from "./game-data";
 import { BottomNav, TopBar } from "./components/Shell";
 import { HomeScreen, type InstallPromptEvent } from "./components/HomeScreen";
@@ -52,10 +52,67 @@ export default function Home() {
   );
 }
 
+// Deterministic id for the initial deck so SSR and first client render agree.
+const INITIAL_DECK_ID = "deck-1";
+const makeDeckId = () =>
+  `deck-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+
+// Validate a persisted deck library: drop unknown card ids, cap deck size,
+// require a non-empty id, coerce names, and cap the library at MAX_DECKS.
+function sanitizeDecks(raw: unknown): SavedDeck[] {
+  if (!Array.isArray(raw)) return [];
+  const decks: SavedDeck[] = [];
+  const seenIds = new Set<string>();
+  for (const entry of raw) {
+    if (!entry || typeof entry !== "object") continue;
+    const record = entry as Partial<SavedDeck>;
+    if (!Array.isArray(record.cardIds)) continue;
+    const id = typeof record.id === "string" && record.id ? record.id : makeDeckId();
+    if (seenIds.has(id)) continue;
+    seenIds.add(id);
+    const cardIds = record.cardIds
+      .filter((cardId): cardId is string => typeof cardId === "string" && CARDS_BY_ID.has(cardId))
+      .slice(0, DECK_SIZE);
+    const name =
+      typeof record.name === "string" && record.name.trim()
+        ? record.name.trim().slice(0, 32)
+        : "เด็คของฉัน";
+    decks.push({ id, name, cardIds });
+    if (decks.length >= MAX_DECKS) break;
+  }
+  return decks;
+}
+
 function App() {
   const [screen, setScreen] = useState<Screen>("home");
-  const [deck, setDeck] = useState<string[]>(createDefaultDeck);
-  const [deckName, setDeckName] = useState("All Court 40");
+  // Deck library: up to MAX_DECKS named slots; the active slot is the working
+  // deck exposed to the rest of the app as `deck`/`deckName`.
+  const [decks, setDecks] = useState<SavedDeck[]>(() => [
+    { id: INITIAL_DECK_ID, name: "All Court 40", cardIds: createDefaultDeck() },
+  ]);
+  const [activeDeckId, setActiveDeckId] = useState<string>(INITIAL_DECK_ID);
+  const activeDeck = decks.find((entry) => entry.id === activeDeckId) ?? decks[0];
+  const deck = activeDeck.cardIds;
+  const deckName = activeDeck.name;
+  const setDeck = useCallback(
+    (next: string[]) =>
+      setDecks((all) =>
+        all.map((entry) =>
+          entry.id === activeDeckId ? { ...entry, cardIds: next } : entry,
+        ),
+      ),
+    [activeDeckId],
+  );
+  const setDeckName = useCallback(
+    (name: string) =>
+      setDecks((all) =>
+        all.map((entry) =>
+          entry.id === activeDeckId ? { ...entry, name } : entry,
+        ),
+      ),
+    [activeDeckId],
+  );
+  const selectDeck = useCallback((id: string) => setActiveDeckId(id), []);
   const [playerName, setPlayerName] = useState("ผู้เล่น 1");
   const [difficulty, setDifficulty] = useState<Difficulty>("pro");
   const [match, setMatch] = useState<MatchState | null>(null);
@@ -76,17 +133,57 @@ function App() {
   const sfx = (name: SfxName) =>
     playSfx(name, { enabled: settings.sound, volume: settings.volume });
 
+  const newDeck = useCallback(() => {
+    if (decks.length >= MAX_DECKS) {
+      setToast(`เก็บได้สูงสุด ${MAX_DECKS} เด็ค`);
+      return;
+    }
+    const id = makeDeckId();
+    setDecks((all) =>
+      all.length >= MAX_DECKS
+        ? all
+        : [...all, { id, name: `เด็คใหม่ ${all.length + 1}`, cardIds: createDefaultDeck() }],
+    );
+    setActiveDeckId(id);
+  }, [decks.length]);
+  const deleteDeck = useCallback(
+    (id: string) => {
+      if (decks.length <= 1) {
+        setToast("ต้องมีอย่างน้อย 1 เด็ค");
+        return;
+      }
+      const remaining = decks.filter((entry) => entry.id !== id);
+      setDecks(remaining);
+      setActiveDeckId((current) => (current === id ? remaining[0].id : current));
+    },
+    [decks],
+  );
+
   useEffect(() => {
     try {
-      const savedDeck = JSON.parse(localStorage.getItem(DECK_STORAGE) || "null");
       const savedProfile = JSON.parse(localStorage.getItem(PROFILE_STORAGE) || "null");
-      if (Array.isArray(savedDeck?.cardIds)) {
-        const validIds = savedDeck.cardIds
-          .filter((id: string) => CARDS_BY_ID.has(id))
-          .slice(0, DECK_SIZE);
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the saved client-only deck after mount
-        setDeck(validIds);
-        if (savedDeck.name) setDeckName(savedDeck.name);
+      // Load the deck library, migrating a legacy single-deck save if present.
+      const savedLibrary = JSON.parse(localStorage.getItem(DECKS_STORAGE) || "null");
+      const library = sanitizeDecks(savedLibrary?.decks);
+      if (library.length > 0) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate the saved client-only deck library after mount
+        setDecks(library);
+        setActiveDeckId(
+          library.some((entry) => entry.id === savedLibrary?.activeDeckId)
+            ? savedLibrary.activeDeckId
+            : library[0].id,
+        );
+      } else {
+        const savedDeck = JSON.parse(localStorage.getItem(DECK_STORAGE) || "null");
+        if (Array.isArray(savedDeck?.cardIds)) {
+          const validIds = savedDeck.cardIds
+            .filter((id: string) => CARDS_BY_ID.has(id))
+            .slice(0, DECK_SIZE);
+          setDecks([
+            { id: INITIAL_DECK_ID, name: savedDeck.name || "เด็คของฉัน", cardIds: validIds },
+          ]);
+          setActiveDeckId(INITIAL_DECK_ID);
+        }
       }
       if (savedProfile?.name) setPlayerName(savedProfile.name);
       setSettings(deserializeSettings(localStorage.getItem(STORAGE_KEYS.settings)));
@@ -115,7 +212,8 @@ function App() {
         if (requested === "play" || requested === "decks") setScreen(requested);
       }
     } catch {
-      setDeck(createDefaultDeck());
+      setDecks([{ id: INITIAL_DECK_ID, name: "All Court 40", cardIds: createDefaultDeck() }]);
+      setActiveDeckId(INITIAL_DECK_ID);
     }
 
     if ("serviceWorker" in navigator) {
@@ -133,11 +231,13 @@ function App() {
   }, []);
 
   useEffect(() => {
+    localStorage.setItem(DECKS_STORAGE, JSON.stringify({ decks, activeDeckId }));
+    // Back-compat mirror of the active deck for any legacy reader.
     localStorage.setItem(
       DECK_STORAGE,
-      JSON.stringify({ name: deckName, cardIds: deck })
+      JSON.stringify({ name: deckName, cardIds: deck }),
     );
-  }, [deck, deckName]);
+  }, [decks, activeDeckId, deck, deckName]);
 
   useEffect(() => {
     if (!toast) return;
@@ -407,6 +507,8 @@ function App() {
       {screen === "decks" ? (
         <DeckBuilder deck={deck} setDeck={setDeck}
           deckName={deckName} setDeckName={setDeckName}
+          decks={decks} activeDeckId={activeDeckId}
+          onSelectDeck={selectDeck} onNewDeck={newDeck} onDeleteDeck={deleteDeck}
           onPlay={() => navigate("play")} />
       ) : null}
       {screen === "collection" ? <CollectionScreen /> : null}

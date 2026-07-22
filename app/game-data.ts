@@ -76,9 +76,53 @@ export const CARDS = cardsJson as CardDefinition[];
 export const CARDS_BY_ID = new Map(CARDS.map((card) => [card.id, card]));
 export const DECK_SIZE = 40;
 export const EVENT_LIMIT = 8;
+export const MAX_DECKS = 10;
 export const CATALOG_VERSION = "vobaco-break-2026-07-13";
 export const DECK_STORAGE = "haikyu-card-arena-deck-v2";
+export const DECKS_STORAGE = "haikyu-card-arena-decks-v1";
 export const PROFILE_STORAGE = "haikyu-card-arena-profile-v1";
+
+/** A named deck slot in the player's local library (up to MAX_DECKS). */
+export interface SavedDeck {
+  id: string;
+  name: string;
+  cardIds: string[];
+}
+
+/** Base school (affiliation) of a card, stripped of grade/dual-affiliation
+ *  suffixes (e.g. "烏野・1年" → "烏野"). Empty/"-" affiliations return "". */
+export function schoolOf(card: CardDefinition | undefined): string {
+  const affiliation = card?.affiliationJa?.trim();
+  if (!affiliation || affiliation === "-") return "";
+  return affiliation.split(/[・･·/／]/)[0].trim();
+}
+
+/** Distinct base schools present in the catalog, ordered by card count (desc). */
+export const SCHOOLS: string[] = (() => {
+  const counts = new Map<string, number>();
+  for (const card of CARDS) {
+    const school = schoolOf(card);
+    if (!school) continue;
+    counts.set(school, (counts.get(school) || 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([school]) => school);
+})();
+
+/** Reader-friendly romaji hints for the well-known schools; falls back to "". */
+export const SCHOOL_LABELS: Record<string, string> = {
+  "烏野": "Karasuno",
+  "音駒": "Nekoma",
+  "青葉城西": "Aoba Johsai",
+  "白鳥沢": "Shiratorizawa",
+  "稲荷崎": "Inarizaki",
+  "梟谷": "Fukurodani",
+  "伊達工業": "Date Tech",
+  "戸美": "Tomi",
+  "鴎台": "Kamomedai",
+  "井闥山": "Itachiyama",
+};
 
 export const PHASE_LABEL: Record<string, string> = {
   chooseDefense: "เลือกบล็อกหรือรับบอล",
