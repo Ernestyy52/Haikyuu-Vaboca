@@ -394,6 +394,15 @@ function violatesEntranceNameRestriction(
   }
 }
 
+/** Official Block-area capacity (総合ルール v1.05 §1-4-5-4-1, §3-6-3): a Block
+ *  may hold at most 3 blockers (1 Center + up to 2 Side). */
+export const MAX_BLOCKERS = 3;
+
+/** True when placing another card as `action` would exceed the Block capacity. */
+function blockAreaFull(state: MatchState, action: CharacterAction): boolean {
+  return action === "block" && state.court.blockers.length >= MAX_BLOCKERS;
+}
+
 export interface ValidateDeckOptions {
   /** Verified Match: reject any card whose full behavior is not modeled. */
   verified?: boolean;
@@ -641,7 +650,8 @@ export function getCardPlayModes(
   if (
     isActionPhase(state.phase) &&
     isCharacterPlayableAs(definition, state.phase) &&
-    !violatesEntranceNameRestriction(state, definition, state.phase)
+    !violatesEntranceNameRestriction(state, definition, state.phase) &&
+    !blockAreaFull(state, state.phase)
   ) {
     modes.push("action");
   }
@@ -1079,6 +1089,11 @@ function playCharacterAction(
       "ชื่อการ์ดนี้ซ้ำกับ Character ก่อนหน้า (กติกา §1-4-5-4-1) จึงลงในจังหวะนี้ไม่ได้",
     );
   }
+  if (blockAreaFull(state, action)) {
+    throw new GameRuleError(
+      `ลง Blocker ได้ไม่เกิน ${MAX_BLOCKERS} คน (กติกา §1-4-5-4-1)`,
+    );
+  }
   const power = Math.max(0, stat + state.bonuses[actor][action]);
   state.bonuses[actor][action] = 0;
   const play: CourtPlay = { player: actor, card, action, power };
@@ -1506,6 +1521,7 @@ function timingAllows(definition: CardDefinition, phase: GamePhase): boolean {
 function hasLegalCharacterAction(state: MatchState, actor: PlayerKey): boolean {
   if (!isActionPhase(state.phase)) return false;
   const action = state.phase;
+  if (blockAreaFull(state, action)) return false;
   return state.players[actor].hand.some((card) => {
     const definition = CARD_DEFINITIONS[card.cardId];
     return (

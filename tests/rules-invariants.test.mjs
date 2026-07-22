@@ -23,9 +23,11 @@ import { assertInvariants } from "./invariants.mjs";
 // deterministic regardless of the shuffle.
 const VERSATILE = "hv-d01-001-dp";
 const VERSATILE_NAME = CARD_DEFINITIONS[VERSATILE].name;
-// Azumane (hv-d01-010-d): a distinctly named all-action CHARACTER with a legal
-// toss of 0, used to satisfy the §1-4-5-4-1 Card-Name restriction in a rally.
-const DISTINCT = "hv-d01-010-d";
+// Distinctly named all-action CHARACTERs used to satisfy the §1-4-5-4-1
+// Card-Name restriction when a rally/block needs multiple distinct names.
+const DISTINCT = "hv-d01-010-d"; // Azumane Asahi (legal toss of 0)
+const DISTINCT_B = "hv-d01-008-d"; // Sawamura Daichi
+const DISTINCT_C = "hv-d01-009-d"; // Sugawara Koushi
 const deck = () => Array.from({ length: 40 }, () => VERSATILE);
 
 // Replace one hand card in place, preserving its uid so card conservation
@@ -182,6 +184,34 @@ test("two same-named blockers cannot coexist in the Block area (§1-4-5-4-1)", (
   // A distinctly named blocker is legal again.
   swapHandCard(state, defender, DISTINCT);
   assert.ok(hasLegalActionPlay(state, defender), "a distinctly named second blocker must be legal");
+});
+
+test("Block area holds at most 3 blockers (§1-4-5-4-1)", () => {
+  let state = fresh();
+  state = playAction(state); // serve -> defense
+  const defender = state.activePlayer;
+  state = applyCommand(state, defender, { type: "chooseDefense", route: "block" });
+  assert.equal(state.phase, "block");
+
+  // Three distinctly named blockers are placed one at a time.
+  state = playAction(state); // blocker 1 (VERSATILE)
+  swapHandCard(state, defender, DISTINCT);
+  state = playAction(state); // blocker 2
+  swapHandCard(state, defender, DISTINCT_B);
+  state = playAction(state); // blocker 3
+  assert.equal(state.court.blockers.length, 3);
+
+  // A 4th blocker is illegal even with a fresh distinct name (capacity is full).
+  swapHandCard(state, defender, DISTINCT_C);
+  assert.ok(
+    !hasLegalActionPlay(state, defender),
+    "a 4th blocker must be illegal once the Block area holds 3",
+  );
+  assert.throws(() => {
+    const fourth = state.players[defender].hand.find((c) => c.cardId === DISTINCT_C);
+    return playCard(state, defender, fourth.uid, "action");
+  }, GameRuleError);
+  assertInvariants(state, "block area capped at 3");
 });
 
 test("resolveChoice validates ownership, id, and selection bounds", () => {
