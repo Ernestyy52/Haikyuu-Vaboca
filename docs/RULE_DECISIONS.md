@@ -106,3 +106,8 @@
 
 ## Log
 - 2026-07-22 — สร้างเอกสาร, อ่าน Comprehensive Rules v1.05 ครบส่วนโครงสร้างเกม (§0–§9), บันทึก open questions D-11/D-12
+- 2026-07-22 — **Implemented D-4** (Character-name entrance restriction §1-4-5-4-1) ใน
+  `lib/game-engine.ts` (`violatesEntranceNameRestriction`), keyed on Card Name ผ่าน
+  `CARD_DEFINITIONS` (ไม่ใช่ UID/ชื่อไฟล์). บังคับใน `getCardPlayModes`, `playCharacterAction`,
+  และ `hasLegalCharacterAction`. เพิ่มเทสต์ยืนยันว่า rule ทำงานจริง (ไม่ใช่ no-op) +
+  ยืนยัน Attack ใช้ชื่อซ้ำ Receive ได้. sim 1000 matches, typecheck, lint ผ่าน

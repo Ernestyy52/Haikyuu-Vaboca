@@ -358,6 +358,42 @@ export function isCharacterPlayableAs(
     getCharacterStat(definition, action) !== null;
 }
 
+/**
+ * Official entrance Card-Name restrictions (総合ルール v1.05 §1-4-5-4-1).
+ * Keyed on the Card Name (カード名, §2-6) — never UID, art variant, or filename:
+ * - Toss character may not share a Card Name with the current Receive character.
+ * - Attack character may not share a Card Name with the current Toss character.
+ * - Block area may not contain two characters that share a Card Name.
+ *
+ * Note (§1-4-5-4-1): Attack vs Receive is intentionally NOT restricted, and the
+ * restriction is per named pair — it is not a chain across all court slots.
+ * Returns true when placing `definition` as `action` would be illegal by name.
+ */
+function courtPlayName(play: CourtPlay | null | undefined): string | null {
+  if (!play) return null;
+  // CardInstance carries no name; resolve the Card Name (§2-6) via the catalog.
+  return CARD_DEFINITIONS[play.card.cardId]?.name ?? null;
+}
+
+function violatesEntranceNameRestriction(
+  state: MatchState,
+  definition: CardDefinition,
+  action: CharacterAction,
+): boolean {
+  const name = definition.name;
+  if (!name) return false;
+  switch (action) {
+    case "toss":
+      return courtPlayName(state.court.receive) === name;
+    case "attack":
+      return courtPlayName(state.court.toss) === name;
+    case "block":
+      return state.court.blockers.some((blocker) => courtPlayName(blocker) === name);
+    default:
+      return false;
+  }
+}
+
 export interface ValidateDeckOptions {
   /** Verified Match: reject any card whose full behavior is not modeled. */
   verified?: boolean;
@@ -602,7 +638,11 @@ export function getCardPlayModes(
   if (!definition) return [];
 
   const modes: CardPlayMode[] = [];
-  if (isActionPhase(state.phase) && isCharacterPlayableAs(definition, state.phase)) {
+  if (
+    isActionPhase(state.phase) &&
+    isCharacterPlayableAs(definition, state.phase) &&
+    !violatesEntranceNameRestriction(state, definition, state.phase)
+  ) {
     modes.push("action");
   }
   if (getCardKind(definition) === "event") {
@@ -1034,6 +1074,11 @@ function playCharacterAction(
 ): void {
   const stat = getCharacterStat(definition, action);
   if (stat === null) throw new GameRuleError("Character ใบนี้เป็นขีดและใช้ในจังหวะนี้ไม่ได้");
+  if (violatesEntranceNameRestriction(state, definition, action)) {
+    throw new GameRuleError(
+      "ชื่อการ์ดนี้ซ้ำกับ Character ก่อนหน้า (กติกา §1-4-5-4-1) จึงลงในจังหวะนี้ไม่ได้",
+    );
+  }
   const power = Math.max(0, stat + state.bonuses[actor][action]);
   state.bonuses[actor][action] = 0;
   const play: CourtPlay = { player: actor, card, action, power };
@@ -1463,7 +1508,11 @@ function hasLegalCharacterAction(state: MatchState, actor: PlayerKey): boolean {
   const action = state.phase;
   return state.players[actor].hand.some((card) => {
     const definition = CARD_DEFINITIONS[card.cardId];
-    return definition && isCharacterPlayableAs(definition, action);
+    return (
+      definition &&
+      isCharacterPlayableAs(definition, action) &&
+      !violatesEntranceNameRestriction(state, definition, action)
+    );
   });
 }
 
