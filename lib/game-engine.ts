@@ -829,7 +829,9 @@ export function finishBlock(state: MatchState, actor: PlayerKey): MatchState {
     throw new GameRuleError("ต้องลง Character ในพื้นที่ Block อย่างน้อย 1 ใบ");
   }
   if (blockPower >= offensePower) {
-    const counterOffense = Math.max(0, draft.pending.counterOffenseBonus);
+    // §5-17-4: a successful Block's offense is 0 plus modifiers, which may be
+    // negative (§2-8-3) — do not clamp.
+    const counterOffense = draft.pending.counterOffenseBonus;
     discardCurrentBlockers(draft);
     draft.pending.offensePower = counterOffense;
     draft.pending.blockPower = 0;
@@ -1120,7 +1122,9 @@ function playCharacterAction(
       `ลง Blocker ได้ไม่เกิน ${MAX_BLOCKERS} คน (กติกา §1-4-5-4-1)`,
     );
   }
-  const power = Math.max(0, stat + state.bonuses[actor][action]);
+  // §2-7-3/§2-8-3/§2-9-3: a base stat is never negative, but after effect
+  // modifiers the resulting power may be negative — do not clamp.
+  const power = stat + state.bonuses[actor][action];
   state.bonuses[actor][action] = 0;
   const play: CourtPlay = { player: actor, card, action, power };
   if (action === "block") {
@@ -1442,15 +1446,16 @@ function addPowerModifier(
     if (action === "block") {
       const last = state.court.blockers[state.court.blockers.length - 1];
       if (last?.player === target) {
-        last.power = Math.max(0, last.power + amount);
+        // §2-7-3/§2-8-3/§2-9-3: power may go negative after modifiers — no clamp.
+        last.power += amount;
         state.court.block = last;
-        state.pending.blockPower = Math.max(0, state.pending.blockPower + amount);
+        state.pending.blockPower += amount;
         return;
       }
     } else {
       const play = state.court[action];
       if (play?.player === target) {
-        play.power = Math.max(0, play.power + amount);
+        play.power += amount;
         if (action === "toss") state.court.set = play;
         return;
       }

@@ -27,8 +27,8 @@ single-player experience.
 - **Named keywords** (Doshat, One Touch, Feint, Block Out, A Pass, Two/Back
   Attack) are specified (§9, summarized in the gap report) but not yet resolved;
   they layer on the Guts system.
-- **Power clamp `≥ 0`** is retained for now but flagged for removal — §5-17/§5-18
-  show no floor and §5-15-3 compares directly. Pending Q&A confirmation (D-8).
+- **✅ Power clamp removed** — §2-7-3/§2-8-3/§2-9-3 confirm power may be negative
+  after modifiers, so the `Math.max(0, …)` clamp was removed (D-8 resolved).
 - **Verified Mode = pure-stat cards only;** cards with unmodeled effects stay
   Sandbox-only (badged). No silent approximations — see `EFFECT_ENGINE_REPORT.md`.
 - **✅ Serve / block-return may NOT be blocked (§5-6-2)** — resolved from the
