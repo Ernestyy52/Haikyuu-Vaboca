@@ -76,6 +76,21 @@ function chooseReceiveThenReach(state) {
   return state;
 }
 
+// §5-6-2: Block is legal only against an incoming Attack. Drive serve -> receive
+// rally so the original server is now defending an Attack and may choose Block.
+function reachAttackDefense(state) {
+  state = playAction(state); // server serves -> defense (ball origin: serve)
+  const receiver = state.activePlayer;
+  state = chooseReceiveThenReach(state); // receiver -> receive phase
+  state = playAction(state); // receive (VERSATILE) -> toss
+  swapHandCard(state, receiver, DISTINCT); // distinct toss name (§1-4-5-4-1)
+  state = playAction(state); // toss -> attack
+  state = playAction(state); // attack (VERSATILE, != toss name) -> defense, origin: attack
+  assert.equal(state.phase, "defense");
+  assert.equal(state.pending.ballOrigin, "attack");
+  return state;
+}
+
 test("a fresh match satisfies all invariants", () => {
   assertInvariants(fresh(), "createMatch");
 });
@@ -93,12 +108,36 @@ test("choosing defense outside the defense phase is rejected", () => {
 });
 
 test("finishing a block with zero blockers is rejected", () => {
-  let state = fresh();
-  state = playAction(state); // serve -> defense
+  let state = reachAttackDefense(fresh());
   const defender = state.activePlayer;
   state = applyCommand(state, defender, { type: "chooseDefense", route: "block" });
   assert.equal(state.phase, "block");
   assert.throws(() => finishBlock(state, defender), GameRuleError);
+});
+
+test("Block may be chosen only against an Attack, never a serve/block return (§5-6-2)", () => {
+  // A fresh serve: the defender may Receive but not Block.
+  let state = fresh();
+  state = playAction(state); // serve -> defense (origin: serve)
+  const defender = state.activePlayer;
+  const legal = getLegalCommands(state, defender);
+  assert.ok(legal.some((c) => c.type === "chooseDefense" && c.route === "receive"));
+  assert.ok(
+    !legal.some((c) => c.type === "chooseDefense" && c.route === "block"),
+    "Block must not be offered against a serve",
+  );
+  assert.throws(
+    () => applyCommand(state, defender, { type: "chooseDefense", route: "block" }),
+    GameRuleError,
+  );
+  // Against an Attack, Block becomes legal.
+  const atk = reachAttackDefense(fresh());
+  assert.ok(
+    getLegalCommands(atk, atk.activePlayer).some(
+      (c) => c.type === "chooseDefense" && c.route === "block",
+    ),
+    "Block must be offered against an attack",
+  );
 });
 
 test("passing while a required character is still legal is rejected", () => {
@@ -200,8 +239,7 @@ test("Toss/Attack Card-Name entrance restriction fires and is not a no-op (§1-4
 });
 
 test("two same-named blockers cannot coexist in the Block area (§1-4-5-4-1)", () => {
-  let state = fresh();
-  state = playAction(state); // serve -> defense
+  let state = reachAttackDefense(fresh());
   const defender = state.activePlayer;
   state = applyCommand(state, defender, { type: "chooseDefense", route: "block" });
   assert.equal(state.phase, "block");
@@ -218,8 +256,7 @@ test("two same-named blockers cannot coexist in the Block area (§1-4-5-4-1)", (
 });
 
 test("Block area holds at most 3 blockers (§1-4-5-4-1)", () => {
-  let state = fresh();
-  state = playAction(state); // serve -> defense
+  let state = reachAttackDefense(fresh());
   const defender = state.activePlayer;
   state = applyCommand(state, defender, { type: "chooseDefense", route: "block" });
   assert.equal(state.phase, "block");

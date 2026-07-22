@@ -31,9 +31,11 @@ single-player experience.
   show no floor and §5-15-3 compares directly. Pending Q&A confirmation (D-8).
 - **Verified Mode = pure-stat cards only;** cards with unmodeled effects stay
   Sandbox-only (badged). No silent approximations — see `EFFECT_ENGINE_REPORT.md`.
-- **Open questions (do NOT guess — pending Official Q&A):** whether a serve /
-  block-return may be blocked (D-12), and deck-exhaustion / hand>6 handling
-  (D-11). Kept out of code until an official source confirms them.
+- **✅ Serve / block-return may NOT be blocked (§5-6-2)** — resolved from the
+  official Thai rules v1.00: Block is legal only against an incoming Attack.
+  Enforced via `ballOrigin` across engine, AI, and UI.
+- **Open question (do NOT guess — pending Official Q&A):** deck-exhaustion /
+  hand > 6 handling (D-11) — not specified in the rules text read so far.
 
 ## AI
 

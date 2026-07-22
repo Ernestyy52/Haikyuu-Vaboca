@@ -5,6 +5,8 @@ export type CardKind = "character" | "event";
 export type LegacyCardType = "player" | "character" | "tactic" | "event";
 export type CharacterAction = "serve" | "block" | "receive" | "toss" | "attack";
 export type DefenseRoute = "receive" | "block";
+/** Source of the incoming ball a defender must answer (§5-6-2, §5-17). */
+export type BallOrigin = "serve" | "attack" | "block";
 export type GamePhase = CharacterAction | "draw" | "defense" | "finished";
 export type PlayablePhase = CharacterAction;
 export type CardPlayMode = "action" | "event";
@@ -134,6 +136,12 @@ export interface PendingPower {
   counterOffenseBonus: number;
   offensePlayer: PlayerKey | null;
   defenseRoute: DefenseRoute | null;
+  /**
+   * Where the incoming ball the defender must answer came from (§5-6-2): a
+   * defender may choose Block ONLY when the ball is from an "attack"; a "serve"
+   * or a "block" return must be received. `null` before any ball is in play.
+   */
+  ballOrigin: BallOrigin | null;
 }
 
 export type PlayerBonuses = Record<CharacterAction, number>;
@@ -312,6 +320,7 @@ const emptyPending = (): PendingPower => ({
   counterOffenseBonus: 0,
   offensePlayer: null,
   defenseRoute: null,
+  ballOrigin: null,
 });
 
 const emptyBonuses = (): PlayerBonuses => ({
@@ -701,11 +710,13 @@ export function getLegalCommands(state: MatchState, actor: PlayerKey): GameComma
 
   const commands: GameCommand[] = [];
   if (state.phase === "defense") {
-    commands.push(
-      { type: "chooseDefense", route: "receive" },
-      { type: "chooseDefense", route: "block" },
-      { type: "lost", reason: "ไม่สามารถเลือกแนวรับที่เล่นต่อได้" },
-    );
+    commands.push({ type: "chooseDefense", route: "receive" });
+    // §5-6-2: Block may be chosen ONLY against an incoming Attack; a serve or a
+    // block return must be received.
+    if (state.pending.ballOrigin === "attack") {
+      commands.push({ type: "chooseDefense", route: "block" });
+    }
+    commands.push({ type: "lost", reason: "ไม่สามารถเลือกแนวรับที่เล่นต่อได้" });
     return commands;
   }
   if (state.phase === "draw") {
@@ -784,6 +795,11 @@ export function chooseDefense(
   if (route !== "receive" && route !== "block") {
     throw new GameRuleError("แนวรับต้องเป็น Receive หรือ Block");
   }
+  if (route === "block" && state.pending.ballOrigin !== "attack") {
+    throw new GameRuleError(
+      "เลือก Block ได้เฉพาะเมื่อบอลที่เข้ามาเป็นการโจมตี (Attack) เท่านั้น (กติกา §5-6-2)",
+    );
+  }
   const draft = cloneMatch(state);
   draft.pending.defenseRoute = route;
   draft.phase = route === "receive" ? "draw" : "block";
@@ -820,6 +836,9 @@ export function finishBlock(state: MatchState, actor: PlayerKey): MatchState {
     draft.pending.counterOffenseBonus = 0;
     draft.pending.offensePlayer = actor;
     draft.pending.defenseRoute = null;
+    // §5-6-2: the returned ball is a Block, not an Attack, so the opponent must
+    // Receive it — they cannot Block a block return.
+    draft.pending.ballOrigin = "block";
     draft.phase = "defense";
     draft.activePlayer = offense;
     pushEvent(draft, {
@@ -1143,6 +1162,7 @@ function playCharacterAction(
       state.pending.counterOffenseBonus = 0;
       state.pending.offensePlayer = actor;
       state.pending.defenseRoute = null;
+      state.pending.ballOrigin = "serve";
       state.phase = "defense";
       state.activePlayer = otherPlayer(actor);
       break;
@@ -1171,6 +1191,7 @@ function playCharacterAction(
       state.pending.counterOffenseBonus = 0;
       state.pending.offensePlayer = actor;
       state.pending.defenseRoute = null;
+      state.pending.ballOrigin = "attack";
       state.phase = "defense";
       state.activePlayer = otherPlayer(actor);
       break;
@@ -1557,6 +1578,10 @@ function chooseAiDefense(
   actor: PlayerKey,
   difficulty: AiDifficulty,
 ): GameCommand {
+  // §5-6-2: Block is legal only against an incoming Attack; otherwise the AI,
+  // like the player, may only Receive. Never emit an illegal Block command.
+  const canBlock = state.pending.ballOrigin === "attack";
+  if (!canBlock) return { type: "chooseDefense", route: "receive" };
   if (difficulty === "rookie") {
     return {
       type: "chooseDefense",

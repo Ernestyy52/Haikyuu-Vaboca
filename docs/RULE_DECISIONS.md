@@ -97,15 +97,29 @@
 - ยังไม่พบข้อความชัดใน v1.05 → **ไม่เดา**; คงพฤติกรรมปลอดภัยและบันทึกใน KNOWN_LIMITATIONS
   จนกว่าจะยืนยันจาก Q&A/Rule Sheet
 
-## D-12. Serve/Block-Return ห้าม Block — **OPEN (ต้อง Q&A)**
+## D-12. Serve/Block-Return ห้าม Block — **RESOLVED ✅ (ยืนยันจากทางการ)**
 
-- spec C2 + tests #7/#9 อ้างว่าห้าม แต่ §5-6 ไม่จำกัด → ทำเป็น **rule flag** ที่ default ปิด (ไม่บังคับ)
-  จนกว่าจะยืนยันจากแหล่งทางการ; ถ้ายืนยันว่าห้ามจริง เปิด flag + เพิ่ม test
+- **แหล่ง:** กติกาฉบับแปลไทยทางการ v1.00 §5-6-2 ②:
+  "เทิร์นเพลเยอร์เลือก…จะเข้า 'เฟสบล็อก' หรือ 'เฟสรับบอล'
+  **(สามารถเลือกบล๊อกได้เมื่อคู่แข่งโจมตีมาเท่านั้น)**"
+- **คำตัดสิน:** เลือก Block ได้ **เฉพาะเมื่อ Incoming Ball มาจาก Attack** เท่านั้น
+  - Serve → ต้อง Receive (บล็อกไม่ได้)
+  - Block Return (offense อิงจาก 0, §5-17-4) → มาจาก block ไม่ใช่ attack → ต้อง Receive
+  - Attack → เลือก Receive หรือ Block ได้
+- **Implemented:** เพิ่ม `PendingPower.ballOrigin: "serve"|"attack"|"block"` set ตอนคำนวณ offense
+  (serve/attack/block-success), gate ใน `getLegalCommands`, `chooseDefense`, AI (`chooseAiDefense`)
+  และ UI (`MatchScreen` ซ่อนปุ่ม Block). spec C2 + tests #7/#9 ถูกต้อง
 
 ---
 
+## แหล่งข้อมูลเพิ่มเติม
+- **กติกาฉบับแปลไทยทางการ v1.00** (23/10/2025) — ผู้ใช้ให้มาผ่าน Google Doc; ใช้ยืนยัน D-12
+  และ cross-check โครงสร้างเฟส/สูตร offense-defense/เงื่อนไขแพ้ ทั้งหมดตรงกับ JP v1.05
+
 ## Log
 - 2026-07-22 — สร้างเอกสาร, อ่าน Comprehensive Rules v1.05 ครบส่วนโครงสร้างเกม (§0–§9), บันทึก open questions D-11/D-12
+- 2026-07-22 — **Resolved D-12** จากกติกาแปลไทยทางการ v1.00 §5-6-2: Block เลือกได้เฉพาะเมื่อบอลมาจาก
+  Attack — implement `ballOrigin` + gate engine/AI/UI + tests (serve/block-return บล็อกไม่ได้)
 - 2026-07-22 — **Implemented D-4** (Character-name entrance restriction §1-4-5-4-1) ใน
   `lib/game-engine.ts` (`violatesEntranceNameRestriction`), keyed on Card Name ผ่าน
   `CARD_DEFINITIONS` (ไม่ใช่ UID/ชื่อไฟล์). บังคับใน `getCardPlayModes`, `playCharacterAction`,
