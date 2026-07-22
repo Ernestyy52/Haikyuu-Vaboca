@@ -10,6 +10,7 @@ import {
 import { describeMatch } from "@/lib/view-model";
 import { CourtView } from "./CourtView";
 import { PlayerHand } from "./PlayerHand";
+import { CardPreview } from "./CardPreview";
 
 export function MatchScreen({
   match, playerKey, online, connection, onCommand, onExit, onRematch, onChangeDeck,
@@ -28,6 +29,7 @@ export function MatchScreen({
   const state = match;
   const view = describeMatch(state, playerKey);
   const [logOpen, setLogOpen] = useState(false);
+  const [previewCardId, setPreviewCardId] = useState<string | null>(null);
   const opponentKey: PlayerKey = playerKey === "p1" ? "p2" : "p1";
   const me = state.players[playerKey];
   const opponent = state.players[opponentKey];
@@ -150,12 +152,15 @@ export function MatchScreen({
         </section>
       ) : null}
 
+      <CardPreview cardId={previewCardId} />
+
       <PlayerHand
         match={match}
         playerKey={playerKey}
         me={me}
         myTurn={myTurn}
         onCommand={onCommand}
+        onHoverCard={setPreviewCardId}
       />
 
       {winner ? (
